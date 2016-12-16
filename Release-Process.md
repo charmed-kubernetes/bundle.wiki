@@ -3,11 +3,19 @@
 ## Prerelease
 
 - [ ] Determine release date
-- [ ] Create release branch
-- [ ] Tag n' Release
 - [ ] Prepare documentation PRs upstream
 - [ ] Generate changelogs and credits
 - [ ] Generate release notes
+- [ ] Regression Tests
+- [ ] Green Grid of Testing Goodness aka. all tests pass
+
+## Release
+
+- [ ] Create release branch
+- [ ] Tag n' Release
+- [ ] Push individual charm revisions to the charm store
+- [ ] Push canonical-kubernetes bundle to the charm store
+- [ ] Push kubernetes-core bundle to the charm store
 
 ## Post-release activities
 
@@ -15,5 +23,4 @@
 - [ ] Announce EOL of older versions if appropriate
 - [ ] Announce on appropriate SIG/upstream mailing lists
 - [ ] Ping James Donner for social media announcements
-- [ ] Post on /r/kubernetes
-
+- [ ] Post on /r/kubernetes and other tech-related sites
