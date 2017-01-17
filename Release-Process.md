@@ -15,6 +15,8 @@
 - [ ] Tag n' Release
 - [ ] Push individual charm revisions to the charm store
 - [ ] Push canonical-kubernetes bundle to the charm store
+      - [ ] Check permissions in the charm store in edge
+      - [ ] Check permissions in the charm store in stable
 - [ ] Push kubernetes-core bundle to the charm store
 
 ## Post-release activities
