@@ -1,0 +1,9 @@
+Versions of Kubernetes supported via charms:
+
+# 1.6
+- 1.6.1
+- 1.6.0
+
+# 1.5
+- 1.5.5
+- 1.5.3
