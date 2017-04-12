@@ -1,8 +1,12 @@
+This doc describes the steps necessary to deploy and use a GPU-enabled k8s node on AWS.
+
 ```
 # Deploy CDK
-# Note: In order to use GPU hardware on AWS (p2 instances), you're cluster must be deployed in a VPC. If your AWS
-# account doesn't have a default VPC, you'll need to specify one either at bootstrap time, or when you create the
-# model in which your cluster is deployed. This example uses my vpc-id - yours will be different.
+
+# Note: In order to use GPU hardware on AWS (p2 instances), your cluster must be
+# deployed in a VPC. If your AWS account doesn't have a default VPC, you'll need
+# to specify one either at bootstrap time, or when you create the model in which
+# your cluster is deployed. This example uses my vpc-id - yours will be different.
 juju bootstrap --config "vpc-id=vpc-924fc7f6" --constraints "cores=4 mem=16G root-disk=64G" aws/us-east-1 k8s
 juju deploy --channel candidate canonical-kubernetes
 
@@ -16,6 +20,9 @@ juju relate kubernetes-worker-gpu:cni flannel:cni
 juju relate kubernetes-worker-gpu kubeapi-load-balancer
 
 # ...wait for workload status to become active…
+
+# Download kube config
+juju scp kubernetes-master/0:config ~/.kube/config
 
 # Download a gpu-dependent job spec
 wget -O /tmp/nvidia-smi.yaml https://raw.githubusercontent.com/madeden/blogposts/master/k8s-gpu-cloud/src/nvidia-smi.yaml
