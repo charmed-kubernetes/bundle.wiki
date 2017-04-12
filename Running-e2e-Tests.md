@@ -1,3 +1,4 @@
+```
 # If you already have a cluster deployed, make sure it has
 # at least 2 workers before running e2e
 
@@ -8,3 +9,4 @@ juju deploy cs:~containers/kubernetes-e2e
 juju relate kubernetes-e2e easyrsa
 juju relate kubernetes-e2e kubernetes-master
 juju run-action kubernetes-e2e/0 test
+```
