@@ -24,6 +24,9 @@ juju relate kubernetes-worker-gpu kubeapi-load-balancer
 # Download kube config
 juju scp kubernetes-master/0:config ~/.kube/config
 
+# Install kubectl locally
+snap install kubectl --classic
+
 # Download a gpu-dependent job spec
 wget -O /tmp/nvidia-smi.yaml https://raw.githubusercontent.com/madeden/blogposts/master/k8s-gpu-cloud/src/nvidia-smi.yaml
 
