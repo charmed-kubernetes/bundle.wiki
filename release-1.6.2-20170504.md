@@ -30,8 +30,6 @@
 
         4. Script to pull info from GH?
 
-        5. Format: "<change desc> @gh_handle"
-
 4. Generate release notes
 
     1. Template: [https://docs.google.com/document/d/1amyUwQSrDrSc28FZFFqW0rWnKUcm7nYax6_TXBAyirw/edit#heading=h.5osj4o5od74d](https://docs.google.com/document/d/1amyUwQSrDrSc28FZFFqW0rWnKUcm7nYax6_TXBAyirw/edit#heading=h.5osj4o5od74d)
