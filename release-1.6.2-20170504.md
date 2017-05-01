@@ -18,17 +18,26 @@
 
 3. Generate changelog and credits (manual)
 
-    1. This goes into the release email
+```
+Kubernetes 1.6.2 snaps
+Update outdated link in kubernetes-master readme - pr:44988
+Update kubernetes-e2e charm to use snaps - pr:45044
+Add namespace-{list, create, delete} actions to the kubernetes-master layer - pr:44277
+Add cifs-utils package to kubernetes-worker (required for Azure) - pr:45117, fixes:juju-solutions/bundle-canonical-kubernetes#227
+Document NodePort networking for CDK - pr:44863, fixes:juju-solutions/bundle-canonical-kubernetes#259
 
-    2. `git log cluster/juju` in kubernetes/kubernetes on master branch
-
-        1. Commit msgs may not contain all detail
-
-        2. For now we can get extra detail from GH
-
-        3. We need to start putting relevant detail in commit msgs
-
-        4. Script to pull info from GH?
+Bug fix: Faster juju status updates when charm config changes - pr:44959, fixes:juju-solutions/bundle-canonical-kubernetes#263
+Bug fix: Make new leader retrieve certs from old leader - pr:43620, fixes:43563
+Bug fix: Append authentication tokens instead of overwriting - pr:43620, fixes:43519
+Bug fix: Ensure kubernetes-worker juju layer registry action uses correct ingress controller option name - pr:44921, fixes:44920
+Bug fix: Send dns details only after cdk-addons are configured - pr:44945, fixes:40386, fixes: juju-solutions/bundle-canonical-kubernetes#262
+Bug fix: Fix ceph-secret type to kubernetes.io/rbd - pr:44635
+Bug fix: When multiple masters, make worker choose one at random instead of trying to use all - pr:44677, fixes:juju-solutions/bundle-canonical-kubernetes#255
+Bug fix: Prevent installation of upstream (possibly unsupported by k8s) docker - pr:44681
+Bug fix: Add --delete-local-data option to pause action - pr:44391, fixes:44392
+Bug fix: Handle etcd scale events properly - pr:44967, fixes:43461
+Bug fix: Resolve juju vsphere hostname bug showing only a single node in a scaled node-pool - pr:44780, fixes:juju-solutions/bundle-canonical-kubernetes#237
+```
 
 4. Generate release notes
 
