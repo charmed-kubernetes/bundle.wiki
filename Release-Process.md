@@ -2,7 +2,7 @@
 
 ## Prerelease
 
-1. Determine release date - May 4 2017
+1. Determine release date
 
 2. Prepare doc PRs upstream
 
