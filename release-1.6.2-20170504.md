@@ -41,11 +41,11 @@ Bug fix: Resolve juju vsphere hostname bug showing only a single node in a scale
 
 4. Generate release notes
 
-    1. Template: [https://docs.google.com/document/d/1amyUwQSrDrSc28FZFFqW0rWnKUcm7nYax6_TXBAyirw/edit#heading=h.5osj4o5od74d](https://docs.google.com/document/d/1amyUwQSrDrSc28FZFFqW0rWnKUcm7nYax6_TXBAyirw/edit#heading=h.5osj4o5od74d)
+    1. Draft here: [https://docs.google.com/document/d/1Wm7xXTLQH3-D2aKkocFM25r4tbo1DFPLNCb1ULnauTw/edit#](https://docs.google.com/document/d/1Wm7xXTLQH3-D2aKkocFM25r4tbo1DFPLNCb1ULnauTw/edit#)
 
-    2. Include announcement about EOL’d versions
+    2. No EOL’d versions this release
 
-    3. Send release notes w/ heads-up to James Donner & Marco Ceppi
+    3. Sent draft of release notes w/ heads-up to Marco Ceppi
 
 5. Regression Tests
 
