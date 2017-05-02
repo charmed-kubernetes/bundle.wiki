@@ -2,19 +2,9 @@
 
 ## Prerelease
 
-1. Determine release date - May 4, 2017
+1. Determine release date - **May 4, 2017**
 
-2. Prepare doc PRs upstream
-
-    1. These are the docs: [http://kubernetes.io/](http://kubernetes.io/docs/)
-
-        1. [https://github.com/kubernetes/kubernetes.github.io](https://github.com/kubernetes/kubernetes.github.io)
-
-        2. Example: [https://github.com/kubernetes/kubernetes.github.io/pull/3207](https://github.com/kubernetes/kubernetes.github.io/pull/3207)
-
-        3. Allow ~4 days lead time to get PR merged before the release?
-
-    2. Only necessary to update these docs when behavior is changing, or new features are being added
+2. Prepare doc PRs upstream - **Not needed for this release**
 
 3. Generate changelog and credits (manual)
 
