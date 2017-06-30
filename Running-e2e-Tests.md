@@ -1,7 +1,4 @@
-**IMPORTANT: If you already have a cluster deployed, make sure it has at least 2 workers before running e2e**
-
-***
-
+# IMPORTANT: If you already have a cluster deployed, make sure it has at least 2 workers before running e2e
 ```
 juju deploy canonical-kubernetes
 juju config kubernetes-master allow-privileged=true
