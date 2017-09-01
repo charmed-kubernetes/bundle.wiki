@@ -1,5 +1,3 @@
-# Kubernetes Snaps: The Quick Version
-
 ## The Client Snaps
 
 This covers: kubectl, kubeadm, kubefed
