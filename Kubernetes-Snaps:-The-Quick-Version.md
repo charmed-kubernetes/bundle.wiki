@@ -112,6 +112,10 @@ $ cat /var/snap/kube-apiserver/current/args
 The source code for the snaps can be found here:
 https://github.com/juju-solutions/release/tree/rye/snaps/snap
 
+We’re working on getting these snaps added to the upstream Kubernetes build
+process. You can follow our progress on that here:
+https://github.com/kubernetes/release/pull/293
+
 If you have any questions or need help, you can either find us at #juju on 
 freenode, or open an issue against
 https://github.com/juju-solutions/bundle-canonical-kubernetes and we'll help
