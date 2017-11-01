@@ -32,7 +32,10 @@ you need to take is to select RBAC as one of the authorization-modes.
 When RBAC is not selected the roles continue to exist without having any
 effect.
 
-Lets see some action. Deploy a cluster and get the kubeconfig:
+
+## Lets see some action. 
+
+Deploy a cluster and get the kubeconfig:
 
     > juju deploy cs:~containers/bundle/canonical-kubernetes
     > juju scp kubernetes-master/0:config ~/.kube/
@@ -61,6 +64,7 @@ And here are the roles we have already set for you:
     NAMESPACE   NAME                        AGE
                 nginx-ingress-clusterrole   20m
 
+## User management is coming soon
 
 User management will come soon since it is in our roadmap for this cycle.
 For now, to add a user you will need to edit the /root/cdk/basic_auth.csv
