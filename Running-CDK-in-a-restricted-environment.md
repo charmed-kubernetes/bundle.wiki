@@ -1,14 +1,11 @@
 ***WARNING: This document is a work in progress and is still missing critical components for a truly offline installation.***
 
-* [Running CDK in a restricted environment](#running-cdk-in-a-restricted-environment)
-  * [Set up an apt mirror](#set-up-an-apt-mirror)
-  * [Set up a private docker registry](#set-up-a-private-docker-registry)
-  * [Bootstrap an offline Juju environment](#bootstrap-an-offline-juju-environment)
-  * [Install CDK using cdk-shrinkwrap](#install-cdk-using-cdk-shrinkwrap)
+* [Set up an apt mirror](#set-up-an-apt-mirror)
+* [Set up a private docker registry](#set-up-a-private-docker-registry)
+* [Bootstrap an offline Juju environment](#bootstrap-an-offline-juju-environment)
+* [Install CDK using cdk-shrinkwrap](#install-cdk-using-cdk-shrinkwrap)
 * [The cdk-offline test harness](#the-cdk-offline-test-harness)
   * [Deploy an offline testbed with cdk-offline](#deploy-an-offline-testbed-with-cdk-offline)
-
-# Running CDK in a restricted environment
 
 You'll need two pieces of infrastructure to run CDK in an egress-restricted environment: an apt mirror and a docker
 registry.
