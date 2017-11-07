@@ -144,7 +144,7 @@ git clone https://github.com/juju-solutions/cdk-offline.git
 
 Enter the repo directory and run `deploy-squid.sh`:
 ```
-cd cdk-offline && ./deploy-squid.sh
+cd cdk-offline && ./deploy-squid.sh <your apt mirror IP address>
 ```
 
 Standby to enter your aws credentials. These are used to bootstrap the juju environment and are not persisted.
