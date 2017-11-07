@@ -71,6 +71,8 @@ sudo ln -s /var/spool/apt-mirror/mirror/archive.ubuntu.com/ubuntu /var/www/ubunt
 
 > Note: as of November 2017, the following instructions do not work with the snap installation of Juju. Please use the apt-installed version for now.
 
+> Note: if you're using cdk-offline, skip this step.
+
 We'll need to gather some metadata to boostrap Juju to work in a restricted environment. Create a directory to store Juju's metadata:
 ```
 mkdir juju-metadata
