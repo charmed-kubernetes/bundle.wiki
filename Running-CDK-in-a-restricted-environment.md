@@ -78,7 +78,7 @@ We'll need to gather some metadata to boostrap Juju to work in a restricted envi
 mkdir juju-metadata
 ```
 
-Next generate the metadata. The following example is specific to the ap-southeast-2 region of AWS. See `juju metadata generat-image --help` and [this json data](http://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:aws.json) to generate appropriate metadata for your environment.
+Next generate the metadata. The following example is specific to the `ap-southeast-2` region of AWS. See `juju metadata generate-image --help` and [this json data](http://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:aws.json) to generate appropriate metadata for your environment.
 ```
 juju metadata generate-image \
 	-d juju-metadata \
