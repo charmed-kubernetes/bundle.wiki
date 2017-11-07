@@ -7,8 +7,7 @@
 * [The cdk-offline test harness](#the-cdk-offline-test-harness)
   * [Deploy an offline testbed with cdk-offline](#deploy-an-offline-testbed-with-cdk-offline)
 
-You'll need two pieces of infrastructure to run CDK in an egress-restricted environment: an apt mirror and a docker
-registry.
+You'll need two pieces of infrastructure to run CDK in an egress-restricted environment: an apt mirror and a docker registry.
 
 ## Set up an apt mirror
 
@@ -70,19 +69,14 @@ sudo ln -s /var/spool/apt-mirror/mirror/archive.ubuntu.com/ubuntu /var/www/ubunt
 
 ## Bootstrap an offline Juju environment
 
-> Note: as of November 2017, the following instructions do not work with the snap installation of Juju. Please use
-the apt-installed version for now.
+> Note: as of November 2017, the following instructions do not work with the snap installation of Juju. Please use the apt-installed version for now.
 
-We'll need to gather some metadata to boostrap Juju to work in a restricted environment. Create a directory to store
-Juju's metadata:
+We'll need to gather some metadata to boostrap Juju to work in a restricted environment. Create a directory to store Juju's metadata:
 ```
 mkdir juju-metadata
 ```
 
-Next generate the metadata. The following example is specific to the ap-southeast-2 region of AWS. See
-`juju metadata generat-image --help` and
-[this json data](http://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:aws.json) to generate
-appropriate metadata for your environment.
+Next generate the metadata. The following example is specific to the ap-southeast-2 region of AWS. See `juju metadata generat-image --help` and [this json data](http://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:aws.json) to generate appropriate metadata for your environment.
 ```
 juju metadata generate-image \
 	-d juju-metadata \
@@ -113,8 +107,7 @@ Enter the repo directory and run the script for your target CDK bundle (using `c
 cd cdk-shrinkwrap && ./shrinkwrap.py canonical-kubernetes --channel stable
 ```
 
-This will produce a versioned and timestamped tarball of CDK, e.g.,
-`canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz`.
+This will produce a versioned and timestamped tarball of CDK, e.g., `canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz`.
 
 Copy this tarball into your restricted environment. Then (again, using the `canonical-kubernetes` bundle example):
 ```
@@ -126,13 +119,9 @@ tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
 
 # The cdk-offline test harness
 
-The cdk-offline test harness creates a VPC in AWS with two subnets - one private, one public. One machine is created on
-the public subnet, which serves as a host for a squid proxy and the juju client. We'll refer to this machine henceforth
-as the *client machine*. On the private subnet, a controller is bootstrapped.
+The cdk-offline test harness creates a VPC in AWS with two subnets - one private, one public. One machine is created on the public subnet, which serves as a host for a squid proxy and the juju client. We'll refer to this machine henceforth as the *client machine*. On the private subnet, a controller is bootstrapped.
 
-A gateway is created and attached to the VPC. A route is associated with the public subnet that routes all traffic
-through the client machine. Iptables is used to redirect all traffic going to ports 80 and 443 to ports 3129 and
-3130, respectively, which squid is listening to. All other traffic is simply dropped.
+A gateway is created and attached to the VPC. A route is associated with the private subnet that routes all traffic through the client machine. Iptables is used to redirect all traffic going to ports 80 and 443 to ports 3129 and 3130, respectively, which squid is listening to. All other traffic is simply dropped.
 
 The squid proxy server will proxy your apt mirror (which you must provide - see instructions above).
 
@@ -158,11 +147,9 @@ cd cdk-offline && ./deploy-squid.sh
 
 Standby to enter your aws credentials. These are used to bootstrap the juju environment and are not persisted.
 
-After a while, the deployment script will complete. At the end of the deployment, a number of data points will be
-printed out. One of these is the IP address of the client machine. Make note of this.
+After a while, the deployment script will complete. At the end of the deployment, a number of data points will be printed out. One of these is the IP address of the client machine. Make note of this.
 
-During the deployment, a private key will be created and stored in the file `cdk-offline.pem` so that you can log into
-the client machine. Use this key to copy your cdk-shrinkwrap tarball to the client machine, e.g.:
+During the deployment, a private key will be created and stored in the file `cdk-offline.pem` so that you can log into the client machine. Use this key to copy your cdk-shrinkwrap tarball to the client machine, e.g.:
 ```
 scp -i ./cdk-offline.pem canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz ubuntu@123.45.67.89:
 ```
