@@ -10,11 +10,11 @@ The master nodes uses a certificate to secure communication to the api server. T
 ## Usage
 Usage is the same for both the Kubernetes master and the load balancer. The configuration option takes a space-separated list of extra entries.
 ```
-juju config kubernetes-master/0 extra_sans="master.mydomain.com lb.mydomain.com"
-juju config kubeapi-load-balancer/0 extra_sans="master.mydomain.com lb.mydomain.com"
+juju config kubernetes-master extra_sans="master.mydomain.com lb.mydomain.com"
+juju config kubeapi-load-balancer extra_sans="master.mydomain.com lb.mydomain.com"
 ```
 To clear the entries out of the certificate, use an empty string
 ```
-juju config kubernetes-master/0 extra_sans=""
-juju config kubeapi-load-balancer/0 extra_sans=""
+juju config kubernetes-master extra_sans=""
+juju config kubeapi-load-balancer extra_sans=""
 ```
