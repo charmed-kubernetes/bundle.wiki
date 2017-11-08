@@ -9,24 +9,24 @@ through kubernetes-master by:
 
 The allowed values map directly to the authorization modules available
 in Kubernetes (https://kubernetes.io/docs/admin/authorization/#authorization-modules). 
-You have to provide a comma separated list of any of the following
+You should provide a comma separated list of any of the following
 "RBAC", "Node", "Webhook", "ABAC", "AlwaysDeny" and "AlwaysAllow".
 
 By default a new Kubernetes cluster will come up with the "AlwaysAllow" mode.
 This ensures maximum compatibility with what you already know about Kubernetes
 as this is the mode used by CDK so far.
 
-We recommend you always enable "Node" autorization mode. As described
+We recommend you always enable "Node" authorization mode. As described
 in https://kubernetes.io/docs/admin/authorization/node/ this special-purpose mode
 specifically authorizes API requests made by kubelets. This mode ensures kubelets
 have the minimal set of permissions required to operate correctly. Under the hood
 CDK will enable 'NodeRestriction' and will issue (and decommision) tokens for
 kubernetes-workes as you scale your infrastructure.
 
-In this release spacial care has gone to the RBAC authorization mode
+In this release special care has gone in to the RBAC authorization mode
 (https://kubernetes.io/docs/admin/authorization/rbac/).
 This mode expects respective roles and bindings to be available for
-any running services. The approach we have taken for frictionless RBAC is to have the
+any running services. The approach we have taken for frictionless RBAC is to have
 all roles and bindings already created for you so that the only action
 you need to take is to select RBAC as one of the authorization-modes.
 When RBAC is not selected the roles continue to exist without having any
@@ -64,10 +64,11 @@ And here are the roles we have already set for you:
     NAMESPACE   NAME                        AGE
                 nginx-ingress-clusterrole   20m
 
-## User management is coming soon
+## User management
 
-User management will come soon since it is in our roadmap for this cycle.
-For now, to add a user you will need to edit the /root/cdk/basic_auth.csv
+(We intend to add charm actions for managing users, but until then, the process is entirely manual.)
+
+To add a user you will need to edit the /root/cdk/basic_auth.csv
 
     > juju ssh kubernetes-master/0
     $ sudo nano /root/cdk/basic_auth.csv
