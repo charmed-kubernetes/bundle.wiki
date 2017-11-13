@@ -84,6 +84,12 @@ snap set kube-apiserver etcd-servers=https://172.31.9.254:2379 allow-privileged=
 Note, also, that we had to specify a value of true for `allow-privileged`. This
 applies to all boolean flags.
 
+Config values are persisted individually, so if you later call `snap set kube-apiserver allow-privileged=false`, the value for `etcd-servers` will remain unchanged. You can remove an existing configuration by setting it to null:
+
+```
+snap set kube-apiserver allow-privileged=null
+```
+
 ## Going deeper
 
 Want to know more? Here are a couple good things to know:
