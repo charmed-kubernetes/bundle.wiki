@@ -1,4 +1,3 @@
-***WARNING: This document is a work in progress and is still missing critical components for a truly offline installation.***
 
 * [Set up an apt mirror](#set-up-an-apt-mirror)
 * [Set up a private docker registry](#set-up-a-private-docker-registry)
