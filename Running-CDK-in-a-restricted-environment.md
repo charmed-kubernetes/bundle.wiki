@@ -65,7 +65,17 @@ sudo ln -s /var/spool/apt-mirror/mirror/archive.ubuntu.com/ubuntu /var/www/ubunt
 
 ## Set up a private docker registry
 
-*WIP*
+First, set up a VM and install docker on it:
+
+```
+sudo apt install -y docker.io
+```
+
+Then kick off the registry:
+
+```
+sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
+```
 
 ## Bootstrap an offline Juju environment
 
