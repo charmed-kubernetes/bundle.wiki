@@ -76,6 +76,23 @@ Then kick off the registry:
 sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
 ```
 
+Finally, add the images you'll need to run Kubernetes to your registry. You may need some or all of the
+following images, depending on which CNI plugin you're using:
+
+```
+quay.io/calico/node
+quay.io/calico/kube-policy-controller
+gcr.io/google_containers/k8s-dns-sidecar-amd64
+gcr.io/google_containers/k8s-dns-kube-dns-amd64
+gcr.io/google_containers/k8s-dns-dnsmasq-nanny-amd64
+gcr.io/google_containers/heapster-amd64
+gcr.io/google_containers/nginx-ingress-controller
+gcr.io/google_containers/heapster-influxdb-amd64
+gcr.io/google_containers/heapster-grafana-amd64
+gcr.io/google_containers/addon-resizer
+gcr.io/google_containers/pause-amd64
+```
+
 ## Bootstrap an offline Juju environment
 
 > Note: as of November 2017, the following instructions do not work with the snap installation of Juju. Please use the apt-installed version for now.
