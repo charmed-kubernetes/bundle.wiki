@@ -38,7 +38,7 @@ $ lxc storage volume create default vol2
 Attach them to the nodes. Note that we use the instance IDs here. You'll need to substitute your own instance IDs:
 ```
 $ lxc storage volume attach default vol1 juju-58a94f-4 /mnt/disks/vol1
-$ lxc storage volume attach default vol1 juju-58a94f-5 /mnt/disks/vol2
+$ lxc storage volume attach default vol2 juju-58a94f-5 /mnt/disks/vol2
 ```
 
 You can check to see if your volumes are attached:
