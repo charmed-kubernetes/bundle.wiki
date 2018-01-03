@@ -74,6 +74,7 @@ provisioner: kubernetes.io/no-provisioner
 volumeBindingMode: WaitForFirstConsumer
 EOF
 ```
+
 Then create a PersistentVolume object for each of our volumes. Note that the metadata annotations section includes a `values` component that will need to be replaced with the node IDs you found above:
 ```
 $ cat <<EOF | kubectl create -f -
@@ -103,7 +104,8 @@ spec:
   local:
     path: /mnt/disks/vol1
 EOF
-
+```
+```
 $ cat <<EOF | kubectl create -f -
 apiVersion: v1
 kind: PersistentVolume
@@ -148,7 +150,8 @@ spec:
       storage: 5Gi
   storageClassName: local-storage
 EOF
-
+```
+```
 $ cat <<EOF | kubectl create -f -
 kind: PersistentVolumeClaim
 apiVersion: v1
