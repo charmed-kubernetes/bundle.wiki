@@ -5,7 +5,9 @@ parameter with which you can select the authorisation mode used by your
 infrastructure. The new config variable is `authorization-mode` and is available
 through kubernetes-master by: 
 
-> juju config kubernetes-master authorization-mode=<Your_Desired_mode>
+```
+juju config kubernetes-master authorization-mode=<Your_Desired_mode>
+```
 
 The allowed values map directly to the authorization modules available
 in Kubernetes (https://kubernetes.io/docs/admin/authorization/#authorization-modules). 
