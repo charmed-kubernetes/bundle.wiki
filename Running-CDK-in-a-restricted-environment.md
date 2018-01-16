@@ -142,7 +142,7 @@ Copy this tarball into your restricted environment. Then (again, using the `cano
 tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
 ```
 
-> Note: you may need to edit the `deploy.sh` script to more accurately fit your needs. For example. you may need to
+> Note: you may need to edit the `deploy.sh` script to more accurately fit your needs. For example, you may need to
 > add machines with constraints particular to your environment.
 
 # The cdk-offline test harness
