@@ -1,11 +1,11 @@
 ```
 juju upgrade-charm etcd --channel=edge
 juju upgrade-charm kubernetes-master --channel=edge
-juju config kubernetes-master channel=1.8/edge
+juju config kubernetes-master channel=1.9/edge
 juju run-action kubernetes-master/0 upgrade
 juju run-action kubernetes-master/... upgrade
 juju upgrade-charm kubernetes-worker --channel=edge
-juju config kubernetes-worker channel=1.8/edge
+juju config kubernetes-worker channel=1.9/edge
 juju run-action kubernetes-worker/0 upgrade
 juju run-action kubernetes-worker/1 upgrade
 juju run-action kubernetes-worker/... upgrade
