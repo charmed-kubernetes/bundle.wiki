@@ -1,5 +1,9 @@
 These are the steps currently necessary to enable KubeFlow-compatible GPU support on a worker node. Eventually these steps will be automated by the kubernetes-worker charm.
 
+# On the worker node
+
+`juju ssh` to a kubernetes-worker node and perform the following steps:
+
 ```
 # add nvidia-docker repo
 curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
@@ -33,4 +37,11 @@ docker run --runtime=nvidia --rm nvidia/cuda nvidia-smi
 sudo sed -i 's|ExecStart=/usr/bin/dockerd -H fd://|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' /lib/systemd/system/docker.service
 sudo systemctl daemon-reload
 sudo systemctl restart docker
+```
+
+# On the juju client machine
+
+```
+juju config kubernetes-worker kubelet-extra-args="feature-gates=DevicePlugins=true
+juju config kubernetes-worker docker-opts="--default-runtime=nvidia"
 ```
