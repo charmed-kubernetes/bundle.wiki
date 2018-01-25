@@ -1,0 +1,35 @@
+These are the steps currently necessary to enable GPU support on a worker node:
+```
+# add nvidia-docker repo
+curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
+curl -s -L https://nvidia.github.io/nvidia-docker/ubuntu16.04/amd64/nvidia-docker.list | sudo tee /etc/apt/sources.list.d/nvidia-docker.list
+
+# add docker repo
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+   $(lsb_release -cs) \
+   stable"
+# install all the necessary bits
+sudo apt-get update
+sudo apt-get remove docker docker-engine docker.io && sudo apt-get install docker-ce nvidia-docker2
+
+# if you get driver/library version mismatches:
+sudo rmmod nvidia_drm
+sudo rmmod nvidia_modeset
+sudo rmmod nvidia_uvm
+sudo rmmod nvidia
+sudo modprobe nvidia
+
+# now, this command should work:
+nvidia-smi -a
+
+# this command should now work as well:
+sudo systemctl restart docker.service
+docker run --runtime=nvidia --rm nvidia/cuda nvidia-smi
+
+# to make the nvidia runtime change permanent, do this:
+sudo sed -i 's|ExecStart=/usr/bin/dockerd -H fd://|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' /lib/systemd/system/docker.service
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
