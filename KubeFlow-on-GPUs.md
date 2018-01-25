@@ -1,4 +1,5 @@
-These are the steps currently necessary to enable KubeFlow-compatible GPU support on a worker node:
+These are the steps currently necessary to enable KubeFlow-compatible GPU support on a worker node. Eventually these steps will be automated by the kubernetes-worker charm.
+
 ```
 # add nvidia-docker repo
 curl -s -L https://nvidia.github.io/nvidia-docker/gpgkey | sudo apt-key add -
