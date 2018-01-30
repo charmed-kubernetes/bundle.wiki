@@ -43,6 +43,9 @@ sudo sed -i 's|ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS|ExecStart=
 /lib/systemd/system/docker.service
 sudo systemctl daemon-reload
 sudo systemctl restart docker
+
+# you can test whether the runtime changes are permanent by executing:
+docker run --rm nvidia/cuda nvidia-smi
 ```
 
 # On the juju client machine
