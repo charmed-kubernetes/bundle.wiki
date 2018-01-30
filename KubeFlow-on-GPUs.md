@@ -33,8 +33,14 @@ nvidia-smi -a
 sudo systemctl restart docker.service
 docker run --runtime=nvidia --rm nvidia/cuda nvidia-smi
 
-# to make the nvidia runtime change permanent, do this:
-sudo sed -i 's|ExecStart=/usr/bin/dockerd -H fd://|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' /lib/systemd/system/docker.service
+# to make the nvidia runtime change permanent, do this (this is a hack):
+#sudo sed -i 's|ExecStart=/usr/bin/dockerd -H fd://|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' 
+# rather change the charm template on the worker nodes:
+# sudo vi /var/lib/juju/agents/unit-kubernetes-worker-0/charm/templates/docker.systemd
+# and replace the "docker daemon" invocation with "dockerd"
+# then do this:
+sudo sed -i 's|ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' /lib/systemd/system/docker.service
+/lib/systemd/system/docker.service
 sudo systemctl daemon-reload
 sudo systemctl restart docker
 ```
