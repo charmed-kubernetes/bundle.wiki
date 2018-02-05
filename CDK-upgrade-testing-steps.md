@@ -12,7 +12,7 @@ juju run-action kubernetes-worker/... upgrade
 juju upgrade-charm flannel --channel=edge
 juju upgrade-charm easyrsa --channel=edge
 ```
-In case you have CDK
+If you're running a kubeapi-load-balancer:
 
 ```
 juju upgrade-charm kubeapi-load-balancer --channel=edge
