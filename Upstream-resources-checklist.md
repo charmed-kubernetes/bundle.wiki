@@ -4,3 +4,5 @@
 - [ ] [CNI Plugins (including flannel)](https://github.com/containernetworking/plugins/releases)
 - [ ] [flanneld](https://github.com/coreos/flannel/releases)
 - [ ] [Calico](https://docs.projectcalico.org/v3.0/getting-started/kubernetes/installation/calico-kube-controllers.yaml)
+- [ ] [calicoctl, calico/cni, calico/node, calico/kube-controllers](https://docs.projectcalico.org/v3.0/releases/)
+
