@@ -1,9 +1,9 @@
 ## External to Kubernetes
 The recommended solution for analyzing metrics in a CDK cluster centers around Prometheus.  The applications used in this stack include the following:
 
-grafana: web interface for metric-related dashboards
-prometheus: metric collector and time series database
-telegraf: forwards host metrics to prometheus
+ - grafana: web interface for metric-related dashboards
+ - prometheus: metric collector and time series database
+ - telegraf: forwards host metrics to prometheus
 
 The conjure-up spell for CDK includes a Monitoring addon that will deploy and configure these applications.  The same steps may also be performed using Juju on the command line.  Both methods are described in the [Monitor your Kubernetes Cluster](https://medium.com/@kwmonroe/monitor-your-kubernetes-cluster-a856d2603ec3) blog post.
 
