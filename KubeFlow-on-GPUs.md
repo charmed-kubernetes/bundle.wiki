@@ -1,8 +1,12 @@
 These are the steps currently necessary to enable KubeFlow-compatible GPU support on a worker node. Eventually these steps will be automated by the kubernetes-worker charm.
 
+See also: 
+* [NVIDIA Kubernetes Device Plugin](https://github.com/NVIDIA/k8s-device-plugin)
+* [NVIDIA Docker Runtime Installation](https://github.com/NVIDIA/nvidia-docker) 
+
 # On the worker node
 
-`juju ssh` to a kubernetes-worker node and perform the following steps:
+`juju ssh` to all GPU-enabled kubernetes-worker nodes and perform the following steps:
 
 ```
 # add nvidia-docker repo
@@ -33,16 +37,17 @@ nvidia-smi -a
 sudo systemctl restart docker.service
 docker run --runtime=nvidia --rm nvidia/cuda nvidia-smi
 
-# to make the nvidia runtime change permanent, do this (this is a hack):
-#sudo sed -i 's|ExecStart=/usr/bin/dockerd -H fd://|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' 
-# rather change the charm template on the worker nodes:
-# sudo vi /var/lib/juju/agents/unit-kubernetes-worker-0/charm/templates/docker.systemd
+# to make the nvidia runtime change permanent, change the charm template on the worker nodes:
+NODE_NR=0
+sudo vi /var/lib/juju/agents/unit-kubernetes-worker-${NODE_NR}/charm/templates/docker.systemd
 # and replace the "docker daemon" invocation with "dockerd"
+
 # then do this:
 sudo sed -i 's|ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS|ExecStart=/usr/bin/dockerd -H fd:// $DOCKER_OPTS|' /lib/systemd/system/docker.service
-/lib/systemd/system/docker.service
+
+# reload the docker daemon
 sudo systemctl daemon-reload
-sudo systemctl restart docker
+sudo systemctl restart docker.service
 
 # you can test whether the runtime changes are permanent by executing:
 docker run --rm nvidia/cuda nvidia-smi
@@ -53,4 +58,7 @@ docker run --rm nvidia/cuda nvidia-smi
 ```
 juju config kubernetes-worker kubelet-extra-args="feature-gates=DevicePlugins=true
 juju config kubernetes-worker docker-opts="--default-runtime=nvidia"
+
+# you also need the nvidia k8s daemonset deployed to expose the feature on the worker nodes
+kubectl create -f https://raw.githubusercontent.com/NVIDIA/k8s-device-plugin/v1.9/nvidia-device-plugin.yml
 ```
