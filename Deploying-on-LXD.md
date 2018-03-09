@@ -31,6 +31,13 @@ In a non conjure-up assisted deployment you need to manually apply the profile. 
 sed "s/##MODEL##/$JUJU_MODEL/" "$(scriptPath)/lxd-profile.yaml" | lxc profile edit "juju-$JUJU_MODEL"
 ```
 
+### Configure networking proxy
+If not using conjure-up, it is required to manually set the proxy mode to userspace:
+
+```
+juju config -m "$JUJU_CONTROLLER:$JUJU_MODEL" kubernetes-worker proxy-extra-args="proxy-mode=userspace"
+```
+
 
 ### A brief description of the configuration options
     
