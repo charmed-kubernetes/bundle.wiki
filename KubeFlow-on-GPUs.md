@@ -49,14 +49,14 @@ sudo sed -i 's|ExecStart=/usr/bin/docker daemon -H fd:// $DOCKER_OPTS|ExecStart=
 sudo systemctl daemon-reload
 sudo systemctl restart docker.service
 
-# you can test whether the runtime changes are permanent by executing:
+# you can test whether the runtime changes are permanent by executing: (ONLY AFTER CLIENT CHANGES BELOW ARE RUN)
 docker run --rm nvidia/cuda nvidia-smi
 ```
 
 # On the juju client machine
 
 ```
-juju config kubernetes-worker kubelet-extra-args="feature-gates=DevicePlugins=true
+juju config kubernetes-worker kubelet-extra-args="feature-gates=DevicePlugins=true"
 juju config kubernetes-worker docker-opts="--default-runtime=nvidia"
 
 # you also need the nvidia k8s daemonset deployed to expose the feature on the worker nodes
