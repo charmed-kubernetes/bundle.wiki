@@ -1,1 +1,1 @@
-Work in progress. 
+See https://github.com/CalvinHartwell/canonical-kubernetes-f5-big-ip#deploying-canonical-kubernetes-cdk
