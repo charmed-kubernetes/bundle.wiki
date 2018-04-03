@@ -1,5 +1,6 @@
 Deploying CDK or Kubernetes-core on the localhost provider featuring LXC containers requires a special lxd-profile. This lxd-profile will give elevated privileges to the LXD containers comprising the infrastructure. You can get a glimpse of how the profile looks like in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/canonical-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
 
+## lxd < 3.0.0.
 ```
 name: juju-##MODEL##
 config:
@@ -7,6 +8,29 @@ config:
   linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
   raw.lxc: |
     lxc.aa_profile=unconfined
+    lxc.mount.auto=proc:rw sys:rw
+    lxc.cap.drop=
+  security.nesting: "true"
+  security.privileged: "true"
+description: ""
+devices:
+  aadisable:
+    path: /sys/module/nf_conntrack/parameters/hashsize
+    source: /dev/null
+    type: disk
+  aadisable1:
+    path: /sys/module/apparmor/parameters/enabled
+    source: /dev/null
+    type: disk
+```    
+## lxd >= 3.0.0.
+```
+name: juju-##MODEL##
+config:
+  boot.autostart: "true"
+  linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
+  raw.lxc: |
+    lxc.apparmor.profile=unconfined
     lxc.mount.auto=proc:rw sys:rw
     lxc.cap.drop=
   security.nesting: "true"
