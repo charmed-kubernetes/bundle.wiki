@@ -51,7 +51,7 @@ Comma separated list of kernel modules to load before starting the container
 * **raw.lxc**: 
 Raw LXC configuration to be appended to the generated one
 
-* **lxc.aa_profile=unconfined**:
+* **lxc.apparmor.profile=unconfined**:
 Disable AppArmor. Allow the container to talk to a bunch of subsystems of the host (eg /sys) (see [1]). By default AppArmor will block nested hosting of containers, however Kubernetes needs to host Docker containers. Docker containers need to be confined based on their profiles thus we rely on confining them and not the hosts. If you can account for the needs of the Docker containers you could tighten the AppArmor profile instead of disabling it completely, as suggested in [1].
 
 * **lxc.cap.drop=**:
