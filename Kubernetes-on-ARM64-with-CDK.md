@@ -8,7 +8,7 @@ $ apt remove -y juju lxd lxd-client
 
 $ snap install lxd
 
-$ snap install juju
+$ snap install juju --classic
 ```
 
 Initialize lxd. Default everything except storage backend (dir), bridge name (lxdbr1), and IPv6 setup (none).
