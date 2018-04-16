@@ -107,10 +107,12 @@ services:
     charm: cs:~containers/easyrsa-33
     num_units: 1
   etcd:
-    charm: cs:~ryeterrell/etcd-7
+    charm: cs:~containers/etcd-80
     num_units: 1
+    options:
+      channel: 3.2/edge
   flannel:
-    charm: cs:~ryeterrell/flannel-18
+    charm: cs:~containers/flannel-55
   kubeapi-load-balancer:
     charm: cs:~containers/kubeapi-load-balancer-55
     expose: true
@@ -121,7 +123,7 @@ services:
     options:
       channel: 1.9/edge
   kubernetes-worker:
-    charm: cs:~ryeterrell/kubernetes-worker-77
+    charm: cs:~containers/kubernetes-worker-117
     expose: true
     num_units: 1
     options:
