@@ -1,5 +1,3 @@
-# Using multiple networks with CDK
-
 Using network spaces in Juju, it's possible to deploy CDK in an environment with multiple networks and assign traffic to different networks explicitly.
 
 Note: As of Juju 2.3.5, multiple network spaces are only supported on MAAS.
