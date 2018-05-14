@@ -118,16 +118,16 @@ services:
     expose: true
     num_units: 1
   kubernetes-master:
-    charm: cs:~containers/kubernetes-master-97
+    charm: cs:~ryeterrell/kubernetes-master-52
     num_units: 1
     options:
-      channel: 1.9/edge
+      channel: 1.10/edge
   kubernetes-worker:
-    charm: cs:~containers/kubernetes-worker-117
+    charm: cs:~ryeterrell/kubernetes-worker-79
     expose: true
-    num_units: 1
+    num_units: 2
     options:
-      channel: 1.9/edge
+      channel: 1.10/edge
 relations:
 - - kubernetes-master:kube-api-endpoint
   - kubeapi-load-balancer:apiserver
