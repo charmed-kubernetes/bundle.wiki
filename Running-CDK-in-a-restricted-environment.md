@@ -75,23 +75,24 @@ Then kick off the registry:
 ```
 sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
 ```
+Make note of the IP and port of your registry.
 
-Finally, add the images you'll need to run Kubernetes to your registry. You may need some or all of the
-following images, depending on which CNI plugin you're using:
+Add the pause, ingress, and default backend images. Note that you'll change the IP and port to your own registry:
 
 ```
-quay.io/calico/node
-quay.io/calico/kube-policy-controller
-gcr.io/google_containers/k8s-dns-sidecar-amd64
-gcr.io/google_containers/k8s-dns-kube-dns-amd64
-gcr.io/google_containers/k8s-dns-dnsmasq-nanny-amd64
-gcr.io/google_containers/heapster-amd64
-gcr.io/google_containers/nginx-ingress-controller
-gcr.io/google_containers/heapster-influxdb-amd64
-gcr.io/google_containers/heapster-grafana-amd64
-gcr.io/google_containers/addon-resizer
-gcr.io/google_containers/pause-amd64
+$ docker pull gcr.io/google_containers/pause-amd64:3.1
+$ docker tag gcr.io/google_containers/pause-amd64:3.1 54.163.66.138:5000/google_containers/pause-amd64:3.1
+$ docker push 54.163.66.138:5000/google_containers/pause-amd64:3.1
+
+$ docker pull k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15
+$ docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15
+$ docker push 54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15
+
+$ docker pull k8s.gcr.io/defaultbackend:1.4
+$ docker tag k8s.gcr.io/defaultbackend:1.4 54.163.66.138:5000/defaultbackend:1.4
+$ docker push 54.163.66.138:5000/defaultbackend:1.4
 ```
+If you can't pull and push on the same machine because of ingress/egress restrictions, use the docker load/save mechanism to transport your images via sneakernet.
 
 ## Bootstrap an offline Juju environment
 
@@ -144,6 +145,21 @@ tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
 
 > Note: you may need to edit the `deploy.sh` script to more accurately fit your needs. For example, you may need to
 > add machines with constraints particular to your environment.
+
+Configure the kubernetes-worker application for offline operation. Instead of the example registry IP and port below, use your own:
+
+```
+juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=54.163.66.138:5000/google_containers/pause-amd64:3.1"
+$ juju config kubernetes-worker docker-opts="--insecure-registry=54.163.66.138:5000"                                                  $ juju config kubernetes-worker nginx-image="54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15"                               $ juju config kubernetes-worker default-backend-image="54.163.66.138:5000/defaultbackend:1.4"
+```
+
+Configure the kubernetes-master for offline operation:
+```
+$ juju config kubernetes-master enable-dashboard-addons=false 
+$ juju config kubernetes-master enable-kube-dns=false 
+$ juju config kubernetes-master enable-metrics=false 
+$ juju config kubernetes-master enable-nvidia-plugin=false
+```
 
 # The cdk-offline test harness
 
