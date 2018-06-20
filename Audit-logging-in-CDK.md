@@ -55,7 +55,7 @@ juju config kubernetes-master api-extra-args="audit-log-path=/root/cdk/my-audit-
 
 Note: `audit-log-path` must be a directory that is writable by the kube-apiserver snap. Any non-hidden folders in `/root`, `/var/snap/kube-apiserver/current`, or `/var/snap/kube-apiserver/common` should work.
 
-Please refer to the upstream [Kubernetes Audit Log Backend documentation](https://kubernetes.io/docs/tasks/debug-application-cluster/audit/#log-backend) for more info about the available options.
+Please refer to the upstream [Kubernetes Audit Log Backend documentation](https://kubernetes.io/docs/tasks/debug-application-cluster/audit/#log-backend) for more information about the available options.
 
 ## Audit webhook backend configuration
 
@@ -98,4 +98,4 @@ Additional options for the webhook backend can be set by using `api-extra-args`.
 juju config kubernetes-master api-extra-args="audit-webhook-initial-backoff=20s"
 ```
 
-Please refer to the upstream [Kubernetes Audit Webhook Backend documentation](https://kubernetes.io/docs/tasks/debug-application-cluster/audit/#webhook-backend) for more info about the audit webhook config format and related options.
+Please refer to the upstream [Kubernetes Audit Webhook Backend documentation](https://kubernetes.io/docs/tasks/debug-application-cluster/audit/#webhook-backend) for more information about the audit webhook config format and related options.
