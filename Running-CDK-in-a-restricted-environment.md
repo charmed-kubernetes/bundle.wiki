@@ -149,8 +149,10 @@ tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
 Configure the kubernetes-worker application for offline operation. Instead of the example registry IP and port below, use your own:
 
 ```
-juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=54.163.66.138:5000/google_containers/pause-amd64:3.1"
-$ juju config kubernetes-worker docker-opts="--insecure-registry=54.163.66.138:5000"                                                  $ juju config kubernetes-worker nginx-image="54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15"                               $ juju config kubernetes-worker default-backend-image="54.163.66.138:5000/defaultbackend:1.4"
+$ juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=54.163.66.138:5000/google_containers/pause-amd64:3.1"
+$ juju config kubernetes-worker docker-opts="--insecure-registry=54.163.66.138:5000"
+$ juju config kubernetes-worker nginx-image="54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15"
+$ juju config kubernetes-worker default-backend-image="54.163.66.138:5000/defaultbackend:1.4"
 ```
 
 Configure the kubernetes-master for offline operation:
