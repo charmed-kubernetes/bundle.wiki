@@ -1,4 +1,4 @@
-> NOTE: This documentation covers a feature that has been released to the edge channels of the charms, but has not been released to stable yet.
+> NOTE: This documentation covers functionality that has not been released to the stable charm channels yet. It is currently available in the edge channels.
 
 ## Introduction
 
