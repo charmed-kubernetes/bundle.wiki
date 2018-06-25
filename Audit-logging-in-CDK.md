@@ -1,5 +1,4 @@
-> NOTE: This documentation covers a feature that has not been merged or released to any channel as of 2018-06-20. WIP.
-> You can follow the pull request here: https://github.com/kubernetes/kubernetes/pull/64721
+> NOTE: This documentation covers a feature that has been released to the edge channels of the charms, but has not been released to stable yet.
 
 ## Introduction
 
