@@ -1,5 +1,3 @@
-> NOTE: This documentation covers functionality that has not been released to the stable charm channels yet. It is currently available in the edge channels.
-
 ## Introduction
 
 This document covers the configuration and usage of audit logging in the Canonical Distribution of Kubernetes.
