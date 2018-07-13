@@ -1,5 +1,3 @@
-> **Note: This is experimental and largely untested. Do not use this in production yet.**
-
 On an arm64 machine running Ubuntu 16.04, remove any apt-installed juju and lxd packages and rely on the snaps instead:
 
 ```
