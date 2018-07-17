@@ -12,8 +12,10 @@ Because services often need to reach machines on their own network, you will als
 $ juju model-config juju-no-proxy=127.0.0.1,localhost,::1,10.5.5.0/24,10.246.64.0/21
 ```
 
-After deploying the bundle, you need to configure the `kubernetes-worker` charm to use your proxy:
+After deploying the bundle, you need to configure the `etcd`, `kubernetes-master`, and `kubernetes-worker` charms to use your proxy:
 
 ```sh
-$ juju config kubernetes-worker http_proxy=http://squid.internal:3128 https_proxy=https://squid.internal:3128
+$ juju config etcd snap_proxy=https://squid.internal:3128
+$ juju config kubernetes-master snap_proxy=https://squid.internal:3128
+$ juju config kubernetes-worker snap_proxy=https://squid.internal:3128 http_proxy=http://squid.internal:3128 https_proxy=https://squid.internal:3128
 ```
