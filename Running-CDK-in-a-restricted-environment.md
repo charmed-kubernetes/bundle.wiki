@@ -79,19 +79,61 @@ Make note of the IP and port of your registry.
 
 Add the pause, ingress, and default backend images. Note that you'll change the IP and port to your own registry:
 
-```
+```bash
+$ export REGISTRY="54.163.66.138:5000"
+
 $ docker pull gcr.io/google_containers/pause-amd64:3.1
-$ docker tag gcr.io/google_containers/pause-amd64:3.1 54.163.66.138:5000/google_containers/pause-amd64:3.1
-$ docker push 54.163.66.138:5000/google_containers/pause-amd64:3.1
+$ docker tag gcr.io/google_containers/pause-amd64:3.1 ${REGISTRY}/google_containers/pause-amd64:3.1
+$ docker push ${REGISTRY}/google_containers/pause-amd64:3.1
 
 $ docker pull k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15
-$ docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15
-$ docker push 54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15
+$ docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
+$ docker push ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
 
 $ docker pull k8s.gcr.io/defaultbackend:1.4
-$ docker tag k8s.gcr.io/defaultbackend:1.4 54.163.66.138:5000/defaultbackend:1.4
-$ docker push 54.163.66.138:5000/defaultbackend:1.4
+$ docker tag k8s.gcr.io/defaultbackend:1.4 ${REGISTRY}/defaultbackend:1.4
+$ docker push ${REGISTRY}/defaultbackend:1.4
 ```
+
+If you plan to enable [CDK-Addons](https://github.com/juju-solutions/cdk-addons) (which includes
+the kubernetes dashboard, metrics-server, kube-dns, etc), you will need the following images in
+your private registry. Again, change the IP and port to your own registry:
+```bash
+$ export REGISTRY="54.163.66.138:5000"
+
+$ docker pull cdkbot/addon-resizer-amd64:1.8.1
+$ docker tag cdkbot/addon-resizer-amd64:1.8.1 ${REGISTRY}/addon-resizer-amd64:1.8.1
+$ docker push ${REGISTRY}/addon-resizer-amd64:1.8.1
+
+$ docker pull k8s.gcr.io/heapster-amd64:v1.5.3
+$ docker tag k8s.gcr.io/heapster-amd64:v1.5.3 ${REGISTRY}/heapster-amd64:v1.5.3
+$ docker push ${REGISTRY}/heapster-amd64:v1.5.3
+
+$ docker pull k8s.gcr.io/heapster-influxdb-amd64:v1.3.3
+$ docker tag k8s.gcr.io/heapster-influxdb-amd64:v1.3.3 ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
+$ docker push ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
+
+$ docker pull k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10
+$ docker tag k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10 ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
+$ docker push ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
+
+$ docker pull k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+$ docker tag k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10 ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+$ docker push ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+
+$ docker pull k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10
+$ docker tag k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10 ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
+$ docker push ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
+
+$ docker pull k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3
+$ docker tag k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3 ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
+$ docker push ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
+
+$ docker pull k8s.gcr.io/metrics-server-amd64:v0.2.1
+$ docker tag k8s.gcr.io/metrics-server-amd64:v0.2.1 ${REGISTRY}/metrics-server-amd64:v0.2.1
+$ docker push ${REGISTRY}/metrics-server-amd64:v0.2.1
+```
+
 If you can't pull and push on the same machine because of ingress/egress restrictions, use the docker load/save mechanism to transport your images via sneakernet.
 
 ## Bootstrap an offline Juju environment
@@ -146,7 +188,8 @@ tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
 > Note: you may need to edit the `deploy.sh` script to more accurately fit your needs. For example, you may need to
 > add machines with constraints particular to your environment.
 
-Configure the kubernetes-worker application for offline operation. Instead of the example registry IP and port below, use your own:
+### Configure the kubernetes-worker for offline operation.
+Instead of the example registry IP and port below, use your own:
 
 ```
 $ juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=54.163.66.138:5000/google_containers/pause-amd64:3.1"
@@ -155,11 +198,19 @@ $ juju config kubernetes-worker nginx-image="54.163.66.138:5000/nginx-ingress-co
 $ juju config kubernetes-worker default-backend-image="54.163.66.138:5000/defaultbackend:1.4"
 ```
 
-Configure the kubernetes-master for offline operation:
+### Configure the kubernetes-master for offline operation.
+If you plan to enable CDK Addons, configure with
+the registry you setup earlier:
 ```
-$ juju config kubernetes-master enable-dashboard-addons=false 
-$ juju config kubernetes-master enable-kube-dns=false 
-$ juju config kubernetes-master enable-metrics=false 
+$ juju config kubernetes-master addons-registry=54.163.66.138:5000
+$ juju config kubernetes-master enable-nvidia-plugin=false
+```
+
+Otherwise, configure the kubernetes-master to disable addons:
+```
+$ juju config kubernetes-master enable-dashboard-addons=false
+$ juju config kubernetes-master enable-kube-dns=false
+$ juju config kubernetes-master enable-metrics=false
 $ juju config kubernetes-master enable-nvidia-plugin=false
 ```
 
