@@ -182,11 +182,17 @@ This will produce a versioned and timestamped tarball of CDK, e.g., `canonical-k
 
 Copy this tarball into your restricted environment. Then (again, using the `canonical-kubernetes` bundle example):
 ```
-tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes && ./deploy.sh
+tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes-* && ./deploy.sh
 ```
 
-> Note: you may need to edit the `deploy.sh` script to more accurately fit your needs. For example, you may need to
-> add machines with constraints particular to your environment.
+> Note: you may need to edit the `deploy.sh` script to more accurately fit your needs.
+For example, you may need to add machines with constraints particular to your environment.
+
+The tarball includes additional `add-unit-*` scripts for customizing your deployment. After running
+`deploy.sh`, you may want to add an additional unit to individual applications. This can be done with:
+```
+./add-unit-[easyrsa|etcd|flannel|kubernetes-master|kubernetes-worker|kubeapi-load-balancer].sh
+```
 
 ### Configure the kubernetes-worker for offline operation.
 Instead of the example registry IP and port below, use your own:
