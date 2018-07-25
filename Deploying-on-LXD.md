@@ -1,9 +1,10 @@
 Deploying CDK or kubernetes-core with the localhost (lxd) provider requires a special lxd profile. This lxd profile will give elevated privileges to the LXD containers comprising the infrastructure. You can see how the profile looks in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/canonical-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
 
-## NOTE: lxd 3.x is required
-## NOTE: "dir" storage is required
+### NOTE: lxd 3.x is required
+### NOTE: "dir" storage is required
 Although lxd supports zfs and btrfs storage, the Kubernetes bundles currently only work on dir storage. We intend to fix this, but for now you must use dir storage.
 
+### The profile
 ```
 name: juju-##MODEL##
 config:
