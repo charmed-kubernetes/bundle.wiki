@@ -1,25 +1,31 @@
 
-* [Set up an apt mirror](#set-up-an-apt-mirror)
-* [Set up a private docker registry](#set-up-a-private-docker-registry)
+* [Set up a mirror](#set-up-a-mirror)
 * [Bootstrap an offline Juju environment](#bootstrap-an-offline-juju-environment)
 * [Install CDK using cdk-shrinkwrap](#install-cdk-using-cdk-shrinkwrap)
 * [The cdk-offline test harness](#the-cdk-offline-test-harness)
-  * [Deploy an offline testbed with cdk-offline](#deploy-an-offline-testbed-with-cdk-offline)
 
-You'll need two pieces of infrastructure to run CDK in an egress-restricted environment: an apt mirror and a docker registry.
 
-## Set up an apt mirror
+# Set up a mirror
 
-First, create a VM with sufficient disk space. You’ll want approximately 200GB free for use by the apt mirror.
+To deploy CDK in a network-restricted or offline scenario, you will need to
+setup a mirror that is accessible from your environment. This will serve apt
+packages, docker images, and juju metadata. The mirror needs approximately
+200GB of free disk space.
 
-Install apt-mirror and nginx:
+## Prerequisites
 
+Install packages on the mirror:
+
+```bash
+sudo apt update
+sudo apt install -y apache2 apt-mirror docker.io simplestreams
 ```
-sudo apt update && sudo apt install -y apt-mirror nginx
-```
+
+## APT mirror
+
 Configure apt-mirror:
 
-```
+```bash
 sudo tee /etc/apt/mirror.list > /dev/null <<EOL
 set nthreads     20
 set _tilde 0
@@ -38,195 +44,370 @@ clean http://archive.ubuntu.com/ubuntu
 EOL
 ```
 
-Run apt-mirror (this will download ~170GB of data and can take a while):
+Run apt-mirror (this will download ~190GB of data and can take a while):
 
-```
+```bash
 sudo apt-mirror
 ```
 
-Configure nginx:
+Configure the apache2 mirror site:
 
-```
-sudo tee /etc/nginx/sites-enabled/default > /dev/null <<EOL
-server {
-        listen 80 default_server;
-        listen [::]:80 default_server;
-        root /var/www;
-}
+```bash
+sudo tee /etc/apache2/sites-available/ubuntu-mirror.conf > /dev/null <<EOL
+<VirtualHost *:80>
+    ServerName cdk-juju
+    ServerAlias *
+    DocumentRoot /var/spool/apt-mirror/mirror/archive.ubuntu.com/
+    LogLevel info
+    ErrorLog /var/log/apache2/mirror-archive.ubuntu.com-error.log
+    CustomLog /var/log/apache2/mirror-archive.ubuntu.com-access.log combined
+
+    <Directory /var/spool/apt-mirror/>
+      Options Indexes FollowSymLinks
+      AllowOverride None
+      Require all granted
+    </Directory>
+</VirtualHost>
 EOL
 ```
 
-Serve the mirror:
+Enable the mirror site:
 
-```
-sudo ln -s /var/spool/apt-mirror/mirror/archive.ubuntu.com/ubuntu /var/www/ubuntu
-```
-
-## Set up a private docker registry
-
-First, set up a VM and install docker on it:
-
-```
-sudo apt install -y docker.io
+```bash
+sudo a2ensite ubuntu-mirror.conf
+sudo systemctl restart apache2
 ```
 
-Then kick off the registry:
+## Docker registry
 
-```
+Start the registry process:
+
+```bash
 sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
 ```
-Make note of the IP and port of your registry.
 
-Add the pause, ingress, and default backend images. Note that you'll change the IP and port to your own registry:
+Ensure the following IP and port are correct for your registry:
 
 ```bash
-$ export REGISTRY="54.163.66.138:5000"
-
-$ docker pull gcr.io/google_containers/pause-amd64:3.1
-$ docker tag gcr.io/google_containers/pause-amd64:3.1 ${REGISTRY}/google_containers/pause-amd64:3.1
-$ docker push ${REGISTRY}/google_containers/pause-amd64:3.1
-
-$ docker pull k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15
-$ docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
-$ docker push ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
-
-$ docker pull k8s.gcr.io/defaultbackend:1.4
-$ docker tag k8s.gcr.io/defaultbackend:1.4 ${REGISTRY}/defaultbackend:1.4
-$ docker push ${REGISTRY}/defaultbackend:1.4
+PRIMARYIP=`hostname -i`
+export REGISTRY="$PRIMARYIP:5000"
 ```
 
-If you plan to enable [CDK-Addons](https://github.com/juju-solutions/cdk-addons) (which includes
-the kubernetes dashboard, metrics-server, kube-dns, etc), you will need the following images in
-your private registry. Again, change the IP and port to your own registry:
+Add the pause, ingress, and default backend images:
+
 ```bash
-$ export REGISTRY="54.163.66.138:5000"
+sudo docker pull gcr.io/google_containers/pause-amd64:3.1
+sudo docker tag gcr.io/google_containers/pause-amd64:3.1 ${REGISTRY}/google_containers/pause-amd64:3.1
+sudo docker push ${REGISTRY}/google_containers/pause-amd64:3.1
 
-$ docker pull cdkbot/addon-resizer-amd64:1.8.1
-$ docker tag cdkbot/addon-resizer-amd64:1.8.1 ${REGISTRY}/addon-resizer-amd64:1.8.1
-$ docker push ${REGISTRY}/addon-resizer-amd64:1.8.1
+sudo docker pull k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15
+sudo docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
+sudo docker push ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
 
-$ docker pull k8s.gcr.io/heapster-amd64:v1.5.3
-$ docker tag k8s.gcr.io/heapster-amd64:v1.5.3 ${REGISTRY}/heapster-amd64:v1.5.3
-$ docker push ${REGISTRY}/heapster-amd64:v1.5.3
-
-$ docker pull k8s.gcr.io/heapster-influxdb-amd64:v1.3.3
-$ docker tag k8s.gcr.io/heapster-influxdb-amd64:v1.3.3 ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
-$ docker push ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
-
-$ docker pull k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10
-$ docker tag k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10 ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
-$ docker push ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
-
-$ docker pull k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10
-$ docker tag k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10 ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
-$ docker push ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
-
-$ docker pull k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10
-$ docker tag k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10 ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
-$ docker push ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
-
-$ docker pull k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3
-$ docker tag k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3 ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
-$ docker push ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
-
-$ docker pull k8s.gcr.io/metrics-server-amd64:v0.2.1
-$ docker tag k8s.gcr.io/metrics-server-amd64:v0.2.1 ${REGISTRY}/metrics-server-amd64:v0.2.1
-$ docker push ${REGISTRY}/metrics-server-amd64:v0.2.1
+sudo docker pull k8s.gcr.io/defaultbackend:1.4
+sudo docker tag k8s.gcr.io/defaultbackend:1.4 ${REGISTRY}/defaultbackend:1.4
+sudo docker push ${REGISTRY}/defaultbackend:1.4
 ```
 
-If you can't pull and push on the same machine because of ingress/egress restrictions, use the docker load/save mechanism to transport your images via sneakernet.
+If you plan to enable [CDK-Addons][] (which includes the kubernetes dashboard,
+metrics-server, kube-dns, etc), you will need the following images in your
+registry:
 
-## Bootstrap an offline Juju environment
+```bash
+sudo docker pull cdkbot/addon-resizer-amd64:1.8.1
+sudo docker tag cdkbot/addon-resizer-amd64:1.8.1 ${REGISTRY}/addon-resizer-amd64:1.8.1
+sudo docker push ${REGISTRY}/addon-resizer-amd64:1.8.1
 
-> Note: as of November 2017, the following instructions do not work with the snap installation of Juju. Please use the apt-installed version for now.
+sudo docker pull k8s.gcr.io/heapster-amd64:v1.5.3
+sudo docker tag k8s.gcr.io/heapster-amd64:v1.5.3 ${REGISTRY}/heapster-amd64:v1.5.3
+sudo docker push ${REGISTRY}/heapster-amd64:v1.5.3
 
-> Note: if you're using cdk-offline, skip this step.
+sudo docker pull k8s.gcr.io/heapster-influxdb-amd64:v1.3.3
+sudo docker tag k8s.gcr.io/heapster-influxdb-amd64:v1.3.3 ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
+sudo docker push ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
 
-We'll need to gather some metadata to boostrap Juju to work in a restricted environment. Create a directory to store Juju's metadata:
+sudo docker pull k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10
+sudo docker tag k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10 ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
+sudo docker push ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
+
+sudo docker pull k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+sudo docker tag k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10 ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+sudo docker push ${REGISTRY}/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+
+sudo docker pull k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10
+sudo docker tag k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10 ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
+sudo docker push ${REGISTRY}/k8s-dns-sidecar-amd64:1.14.10
+
+sudo docker pull k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3
+sudo docker tag k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3 ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
+sudo docker push ${REGISTRY}/kubernetes-dashboard-amd64:v1.8.3
+
+sudo docker pull k8s.gcr.io/metrics-server-amd64:v0.2.1
+sudo docker tag k8s.gcr.io/metrics-server-amd64:v0.2.1 ${REGISTRY}/metrics-server-amd64:v0.2.1
+sudo docker push ${REGISTRY}/metrics-server-amd64:v0.2.1
 ```
-mkdir juju-metadata
+
+[CDK-Addons]: https://github.com/juju-solutions/cdk-addons
+
+If you plan to include Sonatype Nexus or Rancher in your environment, add the
+following to your registry:
+
+```bash
+sudo docker pull sonatype/nexus3:latest
+sudo docker tag sonatype/nexus3:latest ${REGISTRY}/nexus3:latest
+sudo docker push ${REGISTRY}/nexus3:latest
+
+sudo docker pull rancher/rancher:latest
+sudo docker tag rancher/rancher:latest ${REGISTRY}/rancher:latest
+sudo docker push ${REGISTRY}/rancher:latest
 ```
 
-Next generate the metadata. The following example is specific to the `ap-southeast-2` region of AWS. See `juju metadata generate-image --help` and [this json data](http://cloud-images.ubuntu.com/releases/streams/v1/com.ubuntu.cloud:released:aws.json) to generate appropriate metadata for your environment.
-```
-juju metadata generate-image \
-	-d juju-metadata \
-	-i ami-550c3c36 \
-	-r ap-southeast-2 \
-	-u https://ec2.ap-southeast-2.amazonaws.com \
-	--virt-type hvm \
-	--storage=ssd
+> Note: If you cannot pull and push on the same machine because of
+ingress/egress restrictions, use the docker load/save mechanism to transport
+the above images via sneakernet.
+
+## Juju metadata
+
+Configure simplestreams and image data used by Juju:
+
+```bash
+export WORKDIR=/var/spool/sstreams/juju
+sudo sstream-mirror --no-verify --progress --max=1 \
+  --path=streams/v1/index2.sjson \
+  https://streams.canonical.com/juju/tools/ \
+  $WORKDIR 'arch=amd64' 'release~(xenial|bionic)' 'version~(2.2|2.3|2.4)'
+
+export WORKDIR=/var/spool/sstreams/lxdkvm
+sudo sstream-mirror --keyring=/usr/share/keyrings/ubuntu-cloudimage-keyring.gpg \
+  --progress --max=1 --path=streams/v1/index.json \
+  https://cloud-images.ubuntu.com/releases/ \
+  $WORKDIR/_latest 'arch=amd64' 'release~(trusty|xenial)' \
+  'ftype~(lxd.tar.xz|squashfs|root.tar.xz|root.tar.gz|disk1.img|.json|.sjson)'
 ```
 
-Finally, bootstrap Juju with your apt mirror and metadata:
-```
-juju bootstrap
-     --metadata-source /home/ubuntu/juju-metadata \
-     --config apt-mirror=http://<your apt mirror IP>/ubuntu/ \
-     --config agent-stream=release --debug
+Juju requires SSL to retrieve metadata. Generate appropriate SSL config:
+
+```bash
+sudo mkdir -p /etc/pki/tls/private/
+sudo mkdir -p /etc/pki/tls/certs/
+
+# Ensure the following IP is correct for your mirror
+export PRIMARYIP=`hostname -i`
+
+sudo tee /root/$HOSTNAME.conf > /dev/null <<EOL
+[ req ]
+prompt = no
+default_bits = 4096
+distinguished_name = req_distinguished_name
+req_extensions = req_ext
+
+[ req_distinguished_name ]
+C=GB
+ST=London
+L=London
+O=Canonical
+OU=Canonical
+CN=$HOSTNAME
+
+[ req_ext ]
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = $HOSTNAME
+DNS.2 = $PRIMARYIP
+IP.1 = $PRIMARYIP
+EOL
+
+sudo openssl req -new -newkey rsa:4096 -days 3650 -nodes -x509 \
+  -config /root/$HOSTNAME.conf \
+  -keyout /etc/pki/tls/private/mirror.key \
+  -out /etc/pki/tls/certs/mirror.crt
 ```
 
-## Install CDK using cdk-shrinkwrap
+Configure the apache2 metadata site:
 
-On a machine outside your restricted environment (but with identical architecture), clone the cdk-shrinkwrap repo:
+```bash
+sudo tee /etc/apache2/sites-available/sstreams-mirror.conf > /dev/null <<EOL
+<VirtualHost *:443>
+    ServerName sstreams.cdk-juju
+    ServerAlias *
+    DocumentRoot /var/spool/sstreams/
+    SSLCACertificatePath /etc/ssl/certs
+    SSLCertificateFile /etc/pki/tls/certs/mirror.crt
+    SSLEngine On
+    SSLCertificateKeyFile /etc/pki/tls/private/mirror.key
+    LogLevel info
+    ErrorLog /var/log/apache2/mirror-lxdkvm-error.log
+    CustomLog /var/log/apache2/mirror-lxdkvm-access.log combined
+
+    <Directory /var/spool/sstreams/>
+      Options Indexes FollowSymLinks
+      AllowOverride None
+      Require all granted
+    </Directory>
+</VirtualHost>
+EOL
 ```
+
+Enable the metadata site:
+
+```bash
+sudo a2enmod ssl
+sudo a2ensite sstreams-mirror.conf
+sudo systemctl restart apache2
+```
+
+
+# Bootstrap an offline Juju environment
+
+Juju works with clouds -- they may be public (AWS), private (MAAS),
+local (LXD containers), or manual (pre-provisioned machines). The most common
+use case in network-restricted environments is to use pre-provisioned machines
+in a 'manual' cloud. The next section highlights requirements for this
+scenario; skip it if this does not pertain to you.
+
+## Adding a manual cloud to Juju
+
+Before Juju can use a manual cloud, first ensure your juju client machine
+(typically a laptop or management workstation) can SSH to the pre-existing
+machine you want to use as your controller. Next, add the cloud to juju with
+the following:
+
+```bash
+juju add-cloud
+```
+
+Choose 'manual' and input the requested information when prompted. For more
+information, see the [manual cloud][] documentation.
+
+[manual cloud]: https://docs.jujucharms.com/2.4/en/clouds-manual
+
+## Bootstrap
+
+Bootstrap Juju using the mirror configured earlier:
+
+```bash
+export MIRROR=<mirror-hostname-or-ip>
+juju bootstrap \
+     --config apt-mirror=http://$MIRROR/ubuntu/ \
+     --config agent-stream=release \
+     --config container-image-metadata-url=https:///$MIRROR/lxdkvm/ \
+     --config agent-metadata-url=https:///$MIRROR/juju/ \
+     --debug
+```
+
+At this point, Juju will walk you through the bootstrap process. If you created
+a manual cloud, you should see it listed in the "Select a cloud" prompt. Once
+completed, you are ready to deploy applications. For most clouds, Juju will
+add machines as needed to fulfill a deployment request. If you bootstrapped a
+'manual' cloud, you will need to tell Juju about the machines that it can use:
+
+```bash
+# do this for each machine you want to make available to Juju
+juju add-machine ssh:<user>@<ip>
+```
+
+
+# Install CDK using cdk-shrinkwrap
+
+[cdk-shrinkwrap][] will create a tarball of charms, resources, snaps, and
+scripts that facilitate deployment of CDK in a network-restricted environment.
+
+On your juju client machine, get the required source:
+
+```bash
+sudo apt install git unzip
 git clone https://github.com/juju-solutions/cdk-shrinkwrap.git
 ```
 
-Enter the repo directory and run the script for your target CDK bundle (using `canonical-kubernetes` as an example):
-```
-cd cdk-shrinkwrap && ./shrinkwrap.py canonical-kubernetes --channel stable
+Enter the repo directory and run the script for your target CDK bundle
+(using `canonical-kubernetes` as an example):
+
+```bash
+cd cdk-shrinkwrap
+./shrinkwrap.py canonical-kubernetes --channel stable
 ```
 
-This will produce a versioned and timestamped tarball of CDK, e.g., `canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz`.
+> Note: the machine architecture where you run `shrinkwrap.py` must match your
+target machine architecture.
 
-Copy this tarball into your restricted environment. Then (again, using the `canonical-kubernetes` bundle example):
-```
-tar -xf canonical-kubernetes.tar.gz && cd canonical-kubernetes-* && ./deploy.sh
-```
+This will produce a versioned and timestamped tarball of CDK, e.g.,
+`canonical-kubernetes-stable-2018-08-08-18-02-01.tar.gz`.
 
-> Note: you may need to edit the `deploy.sh` script to more accurately fit your needs.
-For example, you may need to add machines with constraints particular to your environment.
+Untar the archive and run the `deploy.sh` script:
 
-The tarball includes additional `add-unit-*` scripts for customizing your deployment. After running
-`deploy.sh`, you may want to add an additional unit to individual applications. This can be done with:
-```
-./add-unit-[easyrsa|etcd|flannel|kubernetes-master|kubernetes-worker|kubeapi-load-balancer].sh
-```
+```bash
+tar -xf canonical-kubernetes-*.tar.gz
+cd canonical-kubernetes-*
 
-### Configure the kubernetes-worker for offline operation.
-Instead of the example registry IP and port below, use your own:
-
-```
-$ juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=54.163.66.138:5000/google_containers/pause-amd64:3.1"
-$ juju config kubernetes-worker docker-opts="--insecure-registry=54.163.66.138:5000"
-$ juju config kubernetes-worker nginx-image="54.163.66.138:5000/nginx-ingress-controller:0.9.0-beta.15"
-$ juju config kubernetes-worker default-backend-image="54.163.66.138:5000/defaultbackend:1.4"
+# verify deploy.sh accurately reflects your environment
+./deploy.sh
 ```
 
-### Configure the kubernetes-master for offline operation.
-If you plan to enable CDK Addons, configure with
-the registry you setup earlier:
+> Note: you should inspect the `deploy.sh` script to ensure it reflects your
+environment. For example, if you added machines to Juju manually, you should
+adjust `MACHINES=` to enumerate the pre-existing machine ids (e.g.,
+`MACHINES="0 1 2 3 n"`) versus having the script call `juju add-machine`.
+
+The tarball includes additional `add-unit-*` scripts for customizing your
+deployment. After running `deploy.sh`, you may want to add an additional unit
+to individual applications. This can be done with:
 ```
-$ juju config kubernetes-master addons-registry=54.163.66.138:5000
-$ juju config kubernetes-master enable-nvidia-plugin=false
+./add-unit-[easyrsa|etcd|flannel|kubeapi-load-balancer|kubernetes-master|kubernetes-worker].sh
+```
+
+[cdk-shrinkwrap]: https://github.com/juju-solutions/cdk-shrinkwrap
+
+## Configure the kubernetes-worker for offline operation
+
+Configure the kubernetes-worker charm to use the docker registry you setup
+earlier:
+
+```bash
+export REGISTRY=<registry-hostname-or-ip>:<port>
+juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=$REGISTRY/google_containers/pause-amd64:3.1"
+juju config kubernetes-worker docker-opts="--insecure-registry=$REGISTRY"
+juju config kubernetes-worker nginx-image="$REGISTRY/nginx-ingress-controller:0.9.0-beta.15"
+juju config kubernetes-worker default-backend-image="$REGISTRY/defaultbackend:1.4"
+```
+
+## Configure the kubernetes-master for offline operation
+
+If you plan to enable CDK Addons, configure with the registry you setup
+earlier:
+
+```bash
+export REGISTRY=<registry-hostname-or-ip>:<port>
+juju config kubernetes-master addons-registry=$REGISTRY
+juju config kubernetes-master enable-nvidia-plugin=false
 ```
 
 Otherwise, configure the kubernetes-master to disable addons:
 ```
-$ juju config kubernetes-master enable-dashboard-addons=false
-$ juju config kubernetes-master enable-kube-dns=false
-$ juju config kubernetes-master enable-metrics=false
-$ juju config kubernetes-master enable-nvidia-plugin=false
+juju config kubernetes-master enable-dashboard-addons=false
+juju config kubernetes-master enable-kube-dns=false
+juju config kubernetes-master enable-metrics=false
+juju config kubernetes-master enable-nvidia-plugin=false
 ```
+
 
 # The cdk-offline test harness
 
-The cdk-offline test harness creates a VPC in AWS with two subnets - one private, one public. One machine is created on the public subnet, which serves as a host for a squid proxy and the juju client. We'll refer to this machine henceforth as the *client machine*. On the private subnet, a controller is bootstrapped.
+Testing an offline deployment is challenging. We've created [cdk-offline][]
+to simulate an offline environment in AWS. It creates a VPC in AWS with two
+subnets - one private, one public. One machine is created on the public subnet,
+which serves as a host for a squid proxy and the juju client. We'll refer to
+this machine henceforth as the *client machine*. On the private subnet, a
+controller is bootstrapped.
 
-A gateway is created and attached to the VPC. A route is associated with the private subnet that routes all traffic through the client machine. Iptables is used to redirect all traffic going to ports 80 and 443 to ports 3129 and 3130, respectively, which squid is listening to. All other traffic is simply dropped.
+A gateway is created and attached to the VPC. A route is associated with the
+private subnet that routes all traffic through the client machine. Iptables is
+used to redirect all traffic going to ports 80 and 443 to ports 3129 and 3130,
+respectively, which squid is listening to. All other traffic is simply dropped.
 
-The squid proxy server will proxy your apt mirror (which you must provide - see instructions above).
+The squid proxy server will proxy your apt mirror (which you setup earlier).
+
+[cdk-offline]: https://github.com/juju-solutions/cdk-offline
 
 ## Deploy an offline testbed with cdk-offline
 
@@ -235,51 +416,69 @@ Preparation:
   * Create an apt mirror
   * Create a private docker registry
   * Create a cdk-shrinkwrap tarball
-  * Configure your aws cli tool for the ap-southeast-2 region. *This will be made configurable later.*
+  * Configure your aws cli tool for the ap-southeast-2 region (*This may be
+made configurable later*)
 
 
 Clone cdk-offline:
-```
+
+```bash
 git clone https://github.com/juju-solutions/cdk-offline.git
 ```
 
 Enter the repo directory and run `deploy-squid.sh`:
-```
-cd cdk-offline && ./deploy-squid.sh <your apt mirror IP address>
+
+```bash
+cd cdk-offline
+./deploy-squid.sh <your apt mirror IP address>
 ```
 
-Standby to enter your aws credentials. These are used to bootstrap the juju environment and are not persisted.
+Standby to enter your AWS credentials. These are used to bootstrap the Juju
+environment and are not persisted.
 
-After a while, the deployment script will complete. At the end of the deployment, a number of data points will be printed out. One of these is the IP address of the client machine. Make note of this.
+After a while, the deployment script will complete. At the end of the
+deployment, a number of data points will be printed out. One of these is the IP
+address of the client machine. Make note of this.
 
-During the deployment, a private key will be created and stored in the file `cdk-offline.pem` so that you can log into the client machine. Use this key to copy your cdk-shrinkwrap tarball to the client machine, e.g.:
-```
-scp -i ./cdk-offline.pem canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz ubuntu@123.45.67.89:
+During the deployment, a private key will be created and stored in the file
+`cdk-offline.pem` so that you can log into the client machine. Use this key to
+copy your cdk-shrinkwrap tarball to the client machine, e.g.:
+
+```bash
+scp -i ./cdk-offline.pem canonical-kubernetes-stable-2018-08-08-18-02-01.tar.gz ubuntu@123.45.67.89:
 ```
 
 Then ssh to the client machine:
-```
+
+```bash
 ssh -i ./cdk-offline.pem ubuntu@123.45.67.89
 ```
 
 On the client machine, unpack the cdk-shrinkwrap tarball:
-```
-tar -xf canonical-kubernetes-1.8.1-stable-amd64-2017-10-26-08-17-24.tar.gz
+
+```bash
+tar -xf canonical-kubernetes-*.tar.gz
 ```
 
-In the unpacked cdk-shrinkwrap directory, you'll find a `deploy.sh` script. Edit this file. Change:
+As noted in the `cdk-shrinkwrap` section above, the unpacked cdk-shrinkwrap
+directory will contain a `deploy.sh` script. Edit this file by changing:
+
+```bash
+juju add-machine -n X
 ```
-juju add-machine -n <something>
-```
+
 To this:
-```
+
+```bash
 juju add-space cdkoffline 172.32.0.0/24
-juju add-machine -n <something> --constraints spaces=cdkoffline
+juju add-machine -n X --constraints spaces=cdkoffline
 ```
 
 Finally, run the deployment script:
-```
+
+```bash
 ./deploy.sh
 ```
 
-If all went well, you should have a working CDK installation inside a completely offline environment.
+Once complete, you should have a working CDK installation inside a
+simulated offline environment in AWS.
