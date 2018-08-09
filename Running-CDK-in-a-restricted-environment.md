@@ -136,6 +136,10 @@ sudo docker pull k8s.gcr.io/heapster-influxdb-amd64:v1.3.3
 sudo docker tag k8s.gcr.io/heapster-influxdb-amd64:v1.3.3 ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
 sudo docker push ${REGISTRY}/heapster-influxdb-amd64:v1.3.3
 
+sudo docker pull k8s.gcr.io/heapster-grafana-amd64:v4.4.3
+sudo docker tag k8s.gcr.io/heapster-grafana-amd64:v4.4.3 ${REGISTRY}/heapster-grafana-amd64:v4.4.3
+sudo docker push ${REGISTRY}/heapster-grafana-amd64:v4.4.3
+
 sudo docker pull k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10
 sudo docker tag k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10 ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
 sudo docker push ${REGISTRY}/k8s-dns-kube-dns-amd64:1.14.10
