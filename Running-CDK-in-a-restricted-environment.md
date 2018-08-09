@@ -106,13 +106,13 @@ sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
 Add the pause, ingress, and default backend images:
 
 ```bash
-sudo docker pull gcr.io/google_containers/pause-amd64:3.1
-sudo docker tag gcr.io/google_containers/pause-amd64:3.1 ${REGISTRY}/google_containers/pause-amd64:3.1
-sudo docker push ${REGISTRY}/google_containers/pause-amd64:3.1
+sudo docker pull k8s.gcr.io/pause-amd64:3.1
+sudo docker tag k8s.gcr.io/pause-amd64:3.1 ${REGISTRY}/pause-amd64:3.1
+sudo docker push ${REGISTRY}/pause-amd64:3.1
 
 sudo docker pull quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
-sudo docker tag quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1 ${REGISTRY}/nginx-ingress-controller:0.16.1
-sudo docker push ${REGISTRY}/nginx-ingress-controller:0.16.1
+sudo docker tag quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1 ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+sudo docker push ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
 
 sudo docker pull k8s.gcr.io/defaultbackend:1.4
 sudo docker tag k8s.gcr.io/defaultbackend:1.4 ${REGISTRY}/defaultbackend:1.4
@@ -162,6 +162,18 @@ sudo docker push ${REGISTRY}/metrics-server-amd64:v0.2.1
 ```
 
 [CDK-Addons]: https://github.com/juju-solutions/cdk-addons
+
+If you plan to enable Calico/Canal, add the following to your registry:
+
+```bash
+sudo docker pull quay.io/calico/node:v2.6.10
+sudo docker tag quay.io/calico/node:v2.6.10 ${REGISTRY}/calico/node:v2.6.10
+sudo docker push ${REGISTRY}/calico/node:v2.6.10
+
+sudo docker pull quay.io/calico/kube-controllers:v1.0.4
+sudo docker tag quay.io/calico/kube-controllers:v1.0.4 ${REGISTRY}/calico/kube-controllers:v1.0.4
+sudo docker push ${REGISTRY}/calico/kube-controllers:v1.0.4
+```
 
 If you plan to include Sonatype Nexus or Rancher in your environment, add the
 following to your registry:
@@ -381,9 +393,9 @@ earlier:
 ```bash
 export REGISTRY=<registry-hostname-or-ip>:<port>
 juju config kubernetes-worker docker-opts="--insecure-registry=$REGISTRY" \
-  kubelet-extra-args="pod-infra-container-image=$REGISTRY/google_containers/pause-amd64:3.1" \
+  kubelet-extra-args="pod-infra-container-image=$REGISTRY/pause-amd64:3.1" \
   default-backend-image="$REGISTRY/defaultbackend:1.4" \
-  nginx-image="$REGISTRY/nginx-ingress-controller:0.16.1"
+  nginx-image="$REGISTRY/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1"
 ```
 
 ## Configure the kubernetes-master for offline operation
