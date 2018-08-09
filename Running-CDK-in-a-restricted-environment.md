@@ -110,9 +110,9 @@ sudo docker pull gcr.io/google_containers/pause-amd64:3.1
 sudo docker tag gcr.io/google_containers/pause-amd64:3.1 ${REGISTRY}/google_containers/pause-amd64:3.1
 sudo docker push ${REGISTRY}/google_containers/pause-amd64:3.1
 
-sudo docker pull k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15
-sudo docker tag k8s.gcr.io/nginx-ingress-controller:0.9.0-beta.15 ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
-sudo docker push ${REGISTRY}/nginx-ingress-controller:0.9.0-beta.15
+sudo docker pull quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+sudo docker tag quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1 ${REGISTRY}/nginx-ingress-controller:0.16.1
+sudo docker push ${REGISTRY}/nginx-ingress-controller:0.16.1
 
 sudo docker pull k8s.gcr.io/defaultbackend:1.4
 sudo docker tag k8s.gcr.io/defaultbackend:1.4 ${REGISTRY}/defaultbackend:1.4
@@ -383,7 +383,7 @@ export REGISTRY=<registry-hostname-or-ip>:<port>
 juju config kubernetes-worker docker-opts="--insecure-registry=$REGISTRY" \
   kubelet-extra-args="pod-infra-container-image=$REGISTRY/google_containers/pause-amd64:3.1" \
   default-backend-image="$REGISTRY/defaultbackend:1.4" \
-  nginx-image="$REGISTRY/nginx-ingress-controller:0.9.0-beta.15"
+  nginx-image="$REGISTRY/nginx-ingress-controller:0.16.1"
 ```
 
 ## Configure the kubernetes-master for offline operation
