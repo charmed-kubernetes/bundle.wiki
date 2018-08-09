@@ -80,18 +80,28 @@ sudo systemctl restart apache2
 
 ## Docker registry
 
+Configure docker (ensure the following IP and port are correct for your
+mirror):
+
+```bash
+PRIMARYIP=`hostname -i`
+export REGISTRY="$PRIMARYIP:5000"
+
+sudo tee /etc/docker/daemon.json > /dev/null <<EOL
+{
+  "insecure-registries": ["$REGISTRY"]
+}
+EOL
+
+sudo systemctl restart docker
+```
+
 Start the registry process:
 
 ```bash
 sudo docker run -d -p 5000:5000 --restart=always --name registry registry:2
 ```
 
-Ensure the following IP and port are correct for your registry:
-
-```bash
-PRIMARYIP=`hostname -i`
-export REGISTRY="$PRIMARYIP:5000"
-```
 
 Add the pause, ingress, and default backend images:
 
