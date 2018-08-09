@@ -7,10 +7,10 @@
 
 # Set up a mirror
 
-To deploy CDK in a network-restricted or offline scenario, you will need to
-setup a mirror that is accessible from your environment. This will serve apt
-packages, docker images, and juju metadata. The mirror needs approximately
-200GB of free disk space.
+To use CDK in a restricted-network (or offline) environment, you will need
+to setup a mirror that makes required deployment data available to machines
+in the environment. This includes apt packages, docker images, and juju
+metadata. The mirror will need approximately 200GB of free disk space.
 
 ## Prerequisites
 
@@ -185,7 +185,7 @@ sudo sstream-mirror --keyring=/usr/share/keyrings/ubuntu-cloudimage-keyring.gpg 
   'ftype~(lxd.tar.xz|squashfs|root.tar.xz|root.tar.gz|disk1.img|.json|.sjson)'
 ```
 
-Juju requires SSL to retrieve metadata. Generate appropriate SSL config:
+Juju metadata must be served over SSL. Generate appropriate config:
 
 ```bash
 sudo mkdir -p /etc/pki/tls/private/
@@ -262,9 +262,10 @@ sudo systemctl restart apache2
 
 Juju works with clouds -- they may be public (AWS), private (MAAS),
 local (LXD containers), or manual (pre-provisioned machines). The most common
-use case in network-restricted environments is to use pre-provisioned machines
-in a 'manual' cloud. The next section highlights requirements for this
-scenario; skip it if this does not pertain to you.
+use case in restricted-network environments is to use pre-provisioned machines
+as a 'manual' cloud. The next section highlights requirements for this
+scenario; skip to the *Bootstrap* section if you are not planning to use
+pre-provisioned machines with Juju.
 
 ## Adding a manual cloud to Juju
 
@@ -311,7 +312,7 @@ juju add-machine ssh:<user>@<ip>
 # Install CDK using cdk-shrinkwrap
 
 [cdk-shrinkwrap][] will create a tarball of charms, resources, snaps, and
-scripts that facilitate deployment of CDK in a network-restricted environment.
+scripts that facilitate deployment of CDK in a restricted-network environment.
 
 On your juju client machine, get the required source:
 
@@ -346,7 +347,7 @@ cd canonical-kubernetes-*
 
 > Note: you should inspect the `deploy.sh` script to ensure it reflects your
 environment. For example, if you added machines to Juju manually, you should
-adjust `MACHINES=` to enumerate the pre-existing machine ids (e.g.,
+adjust `MACHINES=` to enumerate the pre-existing machine IDs (e.g.,
 `MACHINES="0 1 2 3 n"`) versus having the script call `juju add-machine`.
 
 The tarball includes additional `add-unit-*` scripts for customizing your
@@ -365,10 +366,10 @@ earlier:
 
 ```bash
 export REGISTRY=<registry-hostname-or-ip>:<port>
-juju config kubernetes-worker kubelet-extra-args="pod-infra-container-image=$REGISTRY/google_containers/pause-amd64:3.1"
-juju config kubernetes-worker docker-opts="--insecure-registry=$REGISTRY"
-juju config kubernetes-worker nginx-image="$REGISTRY/nginx-ingress-controller:0.9.0-beta.15"
-juju config kubernetes-worker default-backend-image="$REGISTRY/defaultbackend:1.4"
+juju config kubernetes-worker docker-opts="--insecure-registry=$REGISTRY" \
+  kubelet-extra-args="pod-infra-container-image=$REGISTRY/google_containers/pause-amd64:3.1" \
+  default-backend-image="$REGISTRY/defaultbackend:1.4" \
+  nginx-image="$REGISTRY/nginx-ingress-controller:0.9.0-beta.15"
 ```
 
 ## Configure the kubernetes-master for offline operation
@@ -378,23 +379,24 @@ earlier:
 
 ```bash
 export REGISTRY=<registry-hostname-or-ip>:<port>
-juju config kubernetes-master addons-registry=$REGISTRY
-juju config kubernetes-master enable-nvidia-plugin=false
+juju config kubernetes-master addons-registry=$REGISTRY \
+  enable-nvidia-plugin=false
 ```
 
 Otherwise, configure the kubernetes-master to disable addons:
-```
-juju config kubernetes-master enable-dashboard-addons=false
-juju config kubernetes-master enable-kube-dns=false
-juju config kubernetes-master enable-metrics=false
-juju config kubernetes-master enable-nvidia-plugin=false
+
+```bash
+juju config kubernetes-master enable-dashboard-addons=false \
+  enable-kube-dns=false \
+  enable-metrics=false \
+  enable-nvidia-plugin=false
 ```
 
 
 # The cdk-offline test harness
 
 Testing an offline deployment is challenging. We've created [cdk-offline][]
-to simulate an offline environment in AWS. It creates a VPC in AWS with two
+to simulate an offline environment in AWS. It creates a VPC with two
 subnets - one private, one public. One machine is created on the public subnet,
 which serves as a host for a squid proxy and the juju client. We'll refer to
 this machine henceforth as the *client machine*. On the private subnet, a
