@@ -23,7 +23,7 @@ in https://kubernetes.io/docs/admin/authorization/node/ this special-purpose mod
 specifically authorizes API requests made by kubelets. This mode ensures kubelets
 have the minimal set of permissions required to operate correctly. Under the hood
 CDK will enable 'NodeRestriction' and will issue (and decommision) tokens for
-kubernetes-workes as you scale your infrastructure.
+kubernetes-workers as you scale your infrastructure.
 
 In this release special care has gone in to the RBAC authorization mode
 (https://kubernetes.io/docs/admin/authorization/rbac/).
