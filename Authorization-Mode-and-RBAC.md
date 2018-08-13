@@ -70,7 +70,7 @@ And here are the roles we have already set for you:
 
 (We intend to add charm actions for managing users, but until then, the process is entirely manual.)
 
-To add a user you will need to edit the /root/cdk/basic_auth.csv
+To add a user you will need to edit the /root/cdk/basic_auth.csv. Note that the format for this file is password,user,uid,"group1,group2,group3".
 
     > juju ssh kubernetes-master/0
     $ sudo nano /root/cdk/basic_auth.csv
