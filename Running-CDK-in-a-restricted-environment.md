@@ -191,7 +191,7 @@ sudo docker push ${REGISTRY}/rancher:latest
 ### Restricted Registry
 If you cannot docker pull and push on the same machine because of
 ingress/egress restrictions, use the docker load/save mechanism and a
-connected machine to make the above images available in your registry.
+connected machine to make the above images available from your mirror.
 For example:
 
 ```bash
@@ -206,7 +206,7 @@ sudo docker save -o images.tar \
 
 ## transfer the tarball from above to your restricted system
 
-## on your restricted system
+## on your restricted mirror
 export REGISTRY="$PRIMARYIP:5000"
 sudo docker load --input=images.tar
 
