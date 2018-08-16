@@ -188,9 +188,37 @@ sudo docker tag rancher/rancher:latest ${REGISTRY}/rancher:latest
 sudo docker push ${REGISTRY}/rancher:latest
 ```
 
-> Note: If you cannot pull and push on the same machine because of
-ingress/egress restrictions, use the docker load/save mechanism to transport
-the above images via sneakernet.
+### Restricted Registry
+If you cannot docker pull and push on the same machine because of
+ingress/egress restrictions, use the docker load/save mechanism and a
+connected machine to make the above images available in your registry.
+For example:
+
+```bash
+## on a connected system
+sudo docker pull k8s.gcr.io/pause-amd64:3.1
+sudo docker pull quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+sudo docker pull <additional-images>
+sudo docker save -o images.tar \
+  k8s.gcr.io/pause-amd64 \
+  quay.io/kubernetes-ingress-controller/nginx-ingress-controller \
+  <additional-images>
+
+## transfer the tarball from above to your restricted system
+
+## on your restricted system
+export REGISTRY="$PRIMARYIP:5000"
+sudo docker load --input=images.tar
+
+sudo docker tag k8s.gcr.io/pause-amd64:3.1 ${REGISTRY}/pause-amd64:3.1
+sudo docker push ${REGISTRY}/pause-amd64:3.1
+
+sudo docker tag quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1 ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+sudo docker push ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+
+sudo docker tag <additional-images>
+sudo docker push ${REGISTRY}/<additional-images>
+```
 
 ## Juju metadata
 
