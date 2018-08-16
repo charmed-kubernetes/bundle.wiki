@@ -204,7 +204,7 @@ sudo docker save -o images.tar \
   quay.io/kubernetes-ingress-controller/nginx-ingress-controller \
   <additional-images>
 
-## transfer the tarball from above to your restricted system
+## transfer the tarball from above to your mirror
 
 ## on your restricted mirror
 export REGISTRY="$PRIMARYIP:5000"
@@ -216,7 +216,7 @@ sudo docker push ${REGISTRY}/pause-amd64:3.1
 sudo docker tag quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1 ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
 sudo docker push ${REGISTRY}/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
 
-sudo docker tag <additional-images>
+sudo docker tag <additional-images> ${REGISTRY}/<additional-images>
 sudo docker push ${REGISTRY}/<additional-images>
 ```
 
