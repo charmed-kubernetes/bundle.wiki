@@ -1,57 +1,8 @@
-Versions of Kubernetes supported via charms:
+CDK officially supports the most recent three (3) minor releases of Kubernetes. For example, at the time of this writing, the [latest stable release of Kubernetes](https://github.com/kubernetes/kubernetes/releases) is 1.11.2, which means that CDK supports versions 1.11.x, 1.10.x, and 1.9.x.
 
-# 1.10
-- 1.10.2
-- 1.10.1
-- 1.10.0
-
-# 1.9
-- 1.9.7
-- 1.9.6
-- 1.9.5
-- 1.9.4
-- 1.9.3
-- 1.9.2
-- 1.9.1
-- 1.9.0
-
-# 1.8
-- 1.8.12
-- 1.8.11
-- 1.8.10
-- 1.8.9
-- 1.8.8
-- 1.8.7
-- 1.8.6
-- 1.8.5
-- 1.8.4
-- 1.8.3
-- 1.8.2
-- 1.8.1
-- 1.8.0
-
-# 1.7
-- 1.7.16
-- 1.7.11
-- 1.7.10
-- 1.7.6
-- 1.7.5
-- 1.7.4
-- 1.7.3
-- 1.7.2
-- 1.7.1
-- 1.7.0
-
-# 1.6
-- 1.6.13
-- 1.6.12
-- 1.6.6
-- 1.6.5
-- 1.6.4
-- 1.6.2
-- 1.6.1
-- 1.6.0
-
-# 1.5
-- 1.5.5
-- 1.5.3
+# Checking Latest Stable Version
+```
+$ snap search kube-apiserver
+Name            Version  Publisher  Notes  Summary
+kube-apiserver  1.11.2   canonical  -      kube-apiserver
+```
