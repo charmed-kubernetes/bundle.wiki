@@ -1,6 +1,8 @@
+## Prerequisites
+
 On an arm64 machine running Ubuntu 16.04, remove any apt-installed juju and lxd packages and rely on the snaps instead:
 
-```
+```bash
 $ apt remove -y juju lxd lxd-client
 
 $ snap install lxd
@@ -8,9 +10,11 @@ $ snap install lxd
 $ snap install juju --classic
 ```
 
-Initialize lxd. Default everything except storage backend (dir), bridge name (lxdbr1), and IPv6 setup (none).
+## Initialize LXD
 
-```
+Default everything except storage backend (dir), bridge name (lxdbr1), and IPv6 setup (none).
+
+```bash
 $ lxd init # You may need to run this as root.
 Would you like to use LXD clustering? (yes/no) [default=no]: no
 Do you want to configure a new storage pool (yes/no) [default=yes]? yes
@@ -26,9 +30,9 @@ Would you like stale cached images to be updated automatically (yes/no) [default
 Would you like a YAML "lxd init" preseed to be printed [default=no]? no
 ```
 
-Bootstrap a localhost controller.
+## Bootstrap a localhost controller
 
-```
+```bash
 $ juju bootstrap
 Clouds
 aws
@@ -65,22 +69,25 @@ Controller machines are in the "controller" model
 Initial model "default" added
 ```
 
-Edit the lxc profile for juju’s default model:
+## Modify the lxc profile
 
-```
+Edit the profile for juju's `default` model:
+
+```bash
 $ lxc profile edit juju-default
 ```
 
 Replace the contents with this:
 
-```
+```yaml
 name: juju-default
 config:
   boot.autostart: "true"
   linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
   raw.lxc: |
     lxc.apparmor.profile=unconfined
-    lxc.mount.auto=proc:rw sys:rw
+    lxc.mount.auto=proc:rw sys:rw cgroup:rw
+    lxc.cgroup.devices.allow=a
     lxc.cap.drop=
   security.nesting: "true"
   security.privileged: "true"
@@ -96,36 +103,36 @@ devices:
     type: disk
 ```
 
-Create file bundle.yaml with contents:
+## Create a `bundle.yaml`
 
-```
+This file defines the applications and relations needed for a CDK cluster:
+
+```yaml
 series: xenial
 services:
   easyrsa:
-    charm: cs:~containers/easyrsa-33
+    charm: cs:~containers/easyrsa-68
     num_units: 1
   etcd:
-    charm: cs:~containers/etcd-80
+    charm: cs:~containers/etcd-126
     num_units: 1
     options:
-      channel: 3.2/edge
-  flannel:
-    charm: cs:~containers/flannel-55
+      channel: 3.2/stable
   kubeapi-load-balancer:
-    charm: cs:~containers/kubeapi-load-balancer-55
+    charm: cs:~containers/kubeapi-load-balancer-88
     expose: true
     num_units: 1
   kubernetes-master:
-    charm: cs:~ryeterrell/kubernetes-master-52
+    charm: cs:~containers/kubernetes-master-144
     num_units: 1
     options:
-      channel: 1.10/edge
+      channel: 1.11/stable
   kubernetes-worker:
-    charm: cs:~ryeterrell/kubernetes-worker-79
+    charm: cs:~containers/kubernetes-worker-163
     expose: true
     num_units: 2
     options:
-      channel: 1.10/edge
+      channel: 1.11/stable
 relations:
 - - kubernetes-master:kube-api-endpoint
   - kubeapi-load-balancer:apiserver
@@ -145,17 +152,11 @@ relations:
   - kubeapi-load-balancer:website
 - - kubeapi-load-balancer:certificates
   - easyrsa:client
-- - flannel:etcd
-  - etcd:db
-- - flannel:cni
-  - kubernetes-master:cni
-- - flannel:cni
-  - kubernetes-worker:cni
 ```
 
-If you need to use a proxy, set the following options:
+If you need to use a proxy, modify the above `bundle.yaml` with the following options:
 
-```
+```yaml
 services:
   etcd:
     options:
@@ -172,10 +173,45 @@ services:
 
 (where https://squid.internal:3128 is an example proxy and port)
 
-Deploy the bundle:
+## Choose a container networking strategy
+
+Create an overlay yaml that will be merged into `bundle.yaml` to define your CNI:
+
+#### flannel.yaml
+```yaml
+applications:
+  flannel:
+    charm: cs:~containers/flannel-81
+relations:
+- - flannel:etcd
+  - etcd:db
+- - flannel:cni
+  - kubernetes-master:cni
+- - flannel:cni
+  - kubernetes-worker:cni
+```
+
+#### calico.yaml
+```yaml
+applications:
+  calico:
+    charm: cs:~containers/calico-116
+    options:
+      calico-node-image=cdkbot/node-arm64:v2.6.10
+      calico-policy-image=cdkbot/kube-controllers-arm64:v1.0.4
+relations:
+- - calico:etcd
+  - etcd:db
+- - calico:cni
+  - kubernetes-master:cni
+- - calico:cni
+  - kubernetes-worker:cni
+```
+
+## Deploy
 
 ```
-$ juju deploy ./bundle.yaml
+$ juju deploy ./bundle.yaml --overlay=</path/to/[flannel|calico].yaml>
 ```
 
 Wait for the deployment to finish and settle. When it's ready, it should look like this:
@@ -225,7 +261,9 @@ kubernetes-master:kube-control       kubernetes-worker:kube-control       kube-c
 kubernetes-worker:cni                flannel:cni                          kubernetes-cni    subordinate  
 ```
 
-Ssh into the master to start poking at the cluster:
+## Verify
+
+SSH into the master to start poking at the cluster:
 
 ```
 $ juju ssh kubernetes-master/0
@@ -239,4 +277,3 @@ NAME                                               READY     STATUS    RESTARTS 
 default-http-backend-sfh6r                         1/1       Running   0          8m
 nginx-ingress-kubernetes-worker-controller-bbvn2   1/1       Running   0          8m
 ```
-
