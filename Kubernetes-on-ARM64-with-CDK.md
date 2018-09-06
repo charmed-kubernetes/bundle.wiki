@@ -71,7 +71,7 @@ Initial model "default" added
 
 ## Modify the lxc profile
 
-Edit the profile for juju's `default` model:
+Edit the profile for juju's `default` model (substitute `default` for your model name as needed):
 
 ```bash
 $ lxc profile edit juju-default
@@ -133,6 +133,9 @@ services:
     num_units: 2
     options:
       channel: 1.11/stable
+      default-backend-image: gcr.io/google_containers/defaultbackend-arm64:1.4
+      kubelet-extra-args: 'pod-infra-container-image=gcr.io/google-containers/pause-arm64:3.1'
+      nginx-image: cdkbot/nginx-ingress-controller-arm64:0.9.0-beta.15
 relations:
 - - kubernetes-master:kube-api-endpoint
   - kubeapi-load-balancer:apiserver
@@ -154,10 +157,17 @@ relations:
   - easyrsa:client
 ```
 
-If you need to use a proxy, modify the above `bundle.yaml` with the following options:
+## Overlays
 
+Create overlay bundle(s) that will be merged into `bundle.yaml` when deployed.
+
+### Proxy
+
+CDK charms can be configured to install snaps and docker images via proxies if needed:
+
+#### proxy.yaml
 ```yaml
-services:
+applications:
   etcd:
     options:
       snap_proxy: https://squid.internal:3128
@@ -173,9 +183,9 @@ services:
 
 (where https://squid.internal:3128 is an example proxy and port)
 
-## Choose a container networking strategy
+### Container networking
 
-Create an overlay yaml that will be merged into `bundle.yaml` to define your CNI:
+CDK supports either Flannel or Calico as the cluster CNI provider:
 
 #### flannel.yaml
 ```yaml
@@ -197,8 +207,8 @@ applications:
   calico:
     charm: cs:~containers/calico-116
     options:
-      calico-node-image=cdkbot/node-arm64:v2.6.10
-      calico-policy-image=cdkbot/kube-controllers-arm64:v1.0.4
+      calico-node-image: cdkbot/node-arm64:v2.6.10
+      calico-policy-image: cdkbot/kube-controllers-arm64:v1.0.4
 relations:
 - - calico:etcd
   - etcd:db
@@ -211,7 +221,7 @@ relations:
 ## Deploy
 
 ```
-$ juju deploy ./bundle.yaml --overlay=</path/to/[flannel|calico].yaml>
+$ juju deploy ./bundle.yaml --overlay=<[flannel|calico].yaml> [--overlay proxy.yaml]
 ```
 
 Wait for the deployment to finish and settle. When it's ready, it should look like this:
