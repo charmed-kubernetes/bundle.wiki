@@ -5,7 +5,7 @@ Deploying CDK or kubernetes-core with the localhost (lxd) provider requires a sp
 Although lxd supports zfs and btrfs storage, the Kubernetes bundles currently only work on dir storage. We intend to fix this, but for now you must use dir storage.
 
 ### The profile
-```
+```yaml
 name: juju-##MODEL##
 config:
   boot.autostart: "true"
@@ -26,7 +26,15 @@ devices:
     path: /sys/module/apparmor/parameters/enabled
     source: /dev/null
     type: disk
-```       
+```
+
+### Privileged containers
+Docker containers that require hardware access must be run in `--privileged` mode. Examples of this include using Calico CNI or allowing container access to NVIDIA GPUs. If you need to run privileged docker containers, modify the above profile with the following:
+```diff
+-    lxc.mount.auto=proc:rw sys:rw
++    lxc.mount.auto=proc:rw sys:rw cgroup:rw
++    lxc.cgroup.devices.allow=a
+```
 
 ### Apply the profile
 In a conjure-up assisted deployment this profile will get applied as part of the installation process.
@@ -72,9 +80,6 @@ Runs the container in privileged mode, not using kernel namespaces [6, 7]. This 
 
 * **devices: disable /sys/module/nf_conntrack/parameters/hashsize and /sys/module/apparmor/parameters/enabled**
 Hide two files owned by the host from the LXD containers. Containers cannot disable AppArmor or set the size of connection tracking table[8]. [Kubeproxy will try to change the hashsize](https://github.com/kubernetes/kubernetes/blob/dae5ac482861382e18b1e7b2943b1b7f333c6a2a/cmd/kube-proxy/app/conntrack.go#L42).
-
-### GPU support
-If your system has an NVIDIA GPU and you want to use it you should add `lxc.cgroup.devices.allow=a` under raw.lxc in the lxd profile you apply.
 
 ### Conclusions 
 Hands down, this is not a secure setup. There are a few security mechanisms we have disabled:
