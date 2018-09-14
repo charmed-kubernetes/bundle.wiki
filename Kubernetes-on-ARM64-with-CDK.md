@@ -227,11 +227,11 @@ applications:
       calico-node-image: cdkbot/node-arm64:v2.6.10
       calico-policy-image: cdkbot/kube-controllers-arm64:v1.0.4
 relations:
-- - calico:etcd
+- - canal:etcd
   - etcd:db
-- - calico:cni
+- - canal:cni
   - kubernetes-master:cni
-- - calico:cni
+- - canal:cni
   - kubernetes-worker:cni
 ```
 
