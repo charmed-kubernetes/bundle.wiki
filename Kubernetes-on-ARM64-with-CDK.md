@@ -185,7 +185,7 @@ applications:
 
 ### Container networking
 
-CDK supports either Flannel or Calico as the cluster CNI provider:
+CDK supports Flannel, Calico, and Canal (Flannel connectivity + Calico policy) as the container networking provider:
 
 #### flannel.yaml
 ```yaml
@@ -218,10 +218,27 @@ relations:
   - kubernetes-worker:cni
 ```
 
+#### canal.yaml
+```yaml
+applications:
+  calico:
+    charm: cs:~containers/canal-112
+    options:
+      calico-node-image: cdkbot/node-arm64:v2.6.10
+      calico-policy-image: cdkbot/kube-controllers-arm64:v1.0.4
+relations:
+- - calico:etcd
+  - etcd:db
+- - calico:cni
+  - kubernetes-master:cni
+- - calico:cni
+  - kubernetes-worker:cni
+```
+
 ## Deploy
 
 ```
-$ juju deploy ./bundle.yaml --overlay=<[flannel|calico].yaml> [--overlay proxy.yaml]
+$ juju deploy ./bundle.yaml --overlay=<[flannel|calico|canal].yaml> [--overlay proxy.yaml]
 ```
 
 Wait for the deployment to finish and settle. When it's ready, it should look like this:
