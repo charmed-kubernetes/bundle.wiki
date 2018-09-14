@@ -221,7 +221,7 @@ relations:
 #### canal.yaml
 ```yaml
 applications:
-  calico:
+  canal:
     charm: cs:~containers/canal-112
     options:
       calico-node-image: cdkbot/node-arm64:v2.6.10
