@@ -95,4 +95,4 @@ data:
 ```
 The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster. 
 # LDAP via Keystone
-TODO
+Keystone has the ability to use LDAP for authentication. The keystone charm is related to the keystone charm in order to support LDAP. You can read about that on the [keystone-ldap charm page](https://jujucharms.com/keystone-ldap)
