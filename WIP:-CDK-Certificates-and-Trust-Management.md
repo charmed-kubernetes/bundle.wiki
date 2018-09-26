@@ -95,7 +95,13 @@ Once unsealed, you must either generate a root CA certificate or get a signing r
 
 ### Using Vault as a Root CA
 
-tbd
+To use Vault as a root CA, you just need to generate a root CA certificate:
+
+```
+juju run-action vault/0 generate-root-ca max-ttl=696h
+```
+
+Note: Due to [a bug][vault-bug-ttl], the `max-ttl` must be set to less than 30 days (720 hours), after which it will need to be regenerated and all certificates reissued.
 
 ### Using Vault as an Intermediary CA
 
@@ -150,3 +156,4 @@ More details can be found [in the guide][vault-guide-ha].
 [vault-guide-ha]: https://docs.openstack.org/project-deploy-guide/charm-deployment-guide/latest/app-vault.html#enabling-ha
 [expose]: https://docs.jujucharms.com/charms-exposing
 [hacluster]: https://jujucharms.com/hacluster
+[vault-bug-ttl]: https://bugs.launchpad.net/vault-charm/+bug/1788945
