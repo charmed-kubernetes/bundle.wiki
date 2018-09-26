@@ -101,7 +101,7 @@ To use Vault as a root CA, you just need to generate a root CA certificate:
 juju run-action vault/0 generate-root-ca max-ttl=696h
 ```
 
-Note: Due to [a bug][vault-bug-ttl], the `max-ttl` must be set to less than 30 days (720 hours), after which it will need to be regenerated and all certificates reissued.
+Note: Due to [a bug][vault-bug-ttl], the `max-ttl` must be set to less than 30 days (720 hours).  After 30 days, the root certificate will need to be regenerated and all certificates reissued.
 
 ### Using Vault as an Intermediary CA
 
