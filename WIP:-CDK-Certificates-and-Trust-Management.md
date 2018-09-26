@@ -74,7 +74,7 @@ Save this to a file named `k8s-vault.yaml` and deploy with:
 juju deploy cs:canonical-kubernetes --overlay ./k8s-vault.yaml
 ```
 
-Once the deployment settles, you will notice that several applications are in a **blocked** state in Juju, with Vault indicating that it needs to be initialized and unsealed.  To unseal Vault, you can see [the guide][vault-guide-unseal] for in-depth instructions (you may also need to [expose][] Vault), or you can use the Vault client already on the Vault unit with the following steps:
+Once the deployment settles, you will notice that several applications are in a `blocked` state in Juju, with Vault indicating that it needs to be initialized and unsealed.  To unseal Vault, you can see [the guide][vault-guide-unseal] for in-depth instructions (you may also need to [expose][] Vault), or you can use the Vault client already on the Vault unit with the following steps:
 
 ```bash
 juju ssh vault/0
