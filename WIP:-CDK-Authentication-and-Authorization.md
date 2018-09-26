@@ -41,7 +41,6 @@ Ensure the user is added to the project created above.
 6. Edit ~/kube-keystone.sh to suit the user.
 7. `source ~/kube-keystone.sh`
 8. `snap install client-keystone-auth`
-9. `export OS_USERNAME=myuser && export OS_DOMAIN_NAME=k8s`
 
 Keystone should now be working for Kubernetes.
 
