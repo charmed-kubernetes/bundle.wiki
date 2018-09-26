@@ -4,9 +4,38 @@ By default, CDK will use basic authentication for client communications. This is
 Keystone can be used for authentication and authorization if desired. This involves a few steps.
 
 ## Quickstart
-1. Begin with a working CDK install and Keystone managed by Juju.
+### Keystone setup
+If you just want to kick the tires, it's simple to get keystone setup with juju.
+Steps:
+1) install keystone, mysql, and the dashboard.
+2) create domain for Kubernetes
+3) create role for Kubernetes admins/users/viewers
+4) create Kubernetes project
+5) create Kubernetes users
+
+#### Install Keystone
+With juju, this is just as easy as `juju deploy keystone && juju deploy mysql && juju deploy openstack-dashboard` followed with `juju relate keystone mysql && juju relate keystone:identity-service openstack-dashboard:identity-service`. If you're using a public cloud, you will also have to expose some services: `juju expose keystone && juju expose openstack-dashboard`. Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server.
+
+#### Create domain for Kubernetes
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/add_domain.png]]
+After creating, be sure to set the domain context so users and roles are added to the proper domain
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/set_domain_context.png]]
+
+#### Create role for Kubernetes
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_role.png]]
+Repeat the process for k8s_viewer and k8s_user if desired. These values match with the keystone-policy configuration option on the kubernetes-master charm.
+
+#### Create project for Kubernetes
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_project.png]]
+
+#### Create user for Kubernetes
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_user.png]]
+Ensure the user is added to the project created above.
+
+### Kubernetes setup
+1. `juju deploy canonical-kubernetes`
 2. `juju relate kubernetes-master keystone`
-3. Wait for things to settle at this point, which will take a couple minutes and can be monitored with juju status.
+3. Grab a coffee if you deployed Kubernetes. If just relating, it will only take a few minutes to settle. This can be monitored with `watch --color juju status --color`.
 4. `juju scp kubernetes-master/0:config ~/.kube/config`
 5. `juju scp kubernetes-master/0:kube-keystone.sh ~/ && sh ~/kube-keystone.sh`
 6. Edit ~/kube-keystone.sh to suit the user.
@@ -14,7 +43,7 @@ Keystone can be used for authentication and authorization if desired. This invol
 8. `snap install client-keystone-auth`
 9. `export OS_USERNAME=myuser && export OS_DOMAIN_NAME=k8s`
 
-Keystone should now be working for Kubernetes. 
+Keystone should now be working for Kubernetes.
 
 ## Notes
 The kubectl config created by the kubernetes-master charm will have the address it uses to connect to Keystone. If the machine that is used with kubectl is unable to reach that address, the file ~/.kube/config will require editing to alter the public address of the Keystone server.
