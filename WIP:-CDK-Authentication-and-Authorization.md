@@ -8,9 +8,9 @@ Keystone can be used for authentication and authorization if desired. This invol
 2. `juju relate kubernetes-master keystone`
 3. Wait for things to settle at this point, which will take a couple minutes and can be monitored with juju status.
 4. `juju scp kubernetes-master/0:config ~/.kube/config`
-5. `kubectl config use-context keystone`
-6. `juju scp kubernetes-master/0:kube-keystone.sh ~/ && sh ~/kube-keystone.sh`
-7. Edit ~/kube-keystone.sh to suit the user.
+5. `juju scp kubernetes-master/0:kube-keystone.sh ~/ && sh ~/kube-keystone.sh`
+6. Edit ~/kube-keystone.sh to suit the user.
+7. `source ~/kube-keystone.sh`
 8. `snap install client-keystone-auth`
 9. `export OS_USERNAME=myuser && export OS_DOMAIN_NAME=k8s`
 
