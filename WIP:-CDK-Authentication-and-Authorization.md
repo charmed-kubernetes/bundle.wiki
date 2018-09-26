@@ -14,7 +14,9 @@ Steps:
 5) create Kubernetes users
 
 #### Install Keystone
-With juju, this is just as easy as `juju deploy keystone && juju deploy mysql && juju deploy openstack-dashboard` followed with `juju relate keystone mysql && juju relate keystone:identity-service openstack-dashboard:identity-service`. If you're using a public cloud, you will also have to expose some services: `juju expose keystone && juju expose openstack-dashboard`. Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server.
+Note that these instructions assume you are installing Queens, which comes by default in Ubuntu Bionic. If your login dashboard looks different than what is displayed, check the distribution of your install.
+
+With juju, this is just as easy as `juju deploy bionic/keystone && juju deploy mysql && juju deploy bionic/openstack-dashboard` followed with `juju relate keystone mysql && juju relate keystone:identity-service openstack-dashboard:identity-service`. If you're using a public cloud, you will also have to expose some services: `juju expose keystone && juju expose openstack-dashboard`. Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server.
 
 #### Create domain for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/add_domain.png]]
