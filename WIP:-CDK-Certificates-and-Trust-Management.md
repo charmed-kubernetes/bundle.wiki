@@ -91,6 +91,16 @@ juju run-action vault/0 authorize-charm token={charm token}
 
 Note that it is **critical** that you save all 5 unseal keys as well as the root token.  If the Vault unit is ever rebooted, you will have to repeat the unseal steps (but not the init step).
 
+Once unsealed, you must either generate a root CA certificate or get a signing request signed by a root CA to have Vault act as an intermediary CA.
+
+### Using Vault as a Root CA
+
+tbd
+
+### Using Vault as an Intermediary CA
+
+tbd
+
 ### Using Vault in Auto-Unseal Mode
 
 If you are not planning to use Vault as a secure secrets store and don't want to deal with unsealing Vault, you can use the following command to enable auto-unseal mode (or add it to the overlay, above):
