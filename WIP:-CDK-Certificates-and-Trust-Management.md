@@ -40,9 +40,9 @@ By default, the CDK bundle includes the [EasyRSA charm][easyrsa-charm].  This is
 
 ## Vault
 
-For production systems, it is recommended to replace EasyRSA with the [Vault charm][vault-charm].  This uses [HashiCorp's Vault][vault] to provide either a root or intermediate CA.  It can also be deployed HA, as well provide a secure secrets store which can be used to enable encryption-at-rest for CDK.  However, it requires a database to store its data in, and some manual steps must be done after deployment (as well as after any reboot) to unseal Vault so that the secrets, such as certificates and signing keys, can be accessed.  (It is possible to configure Vault to auto-unseal, but this means that the unseal keys are stored in the Vault [leadership data][leadership] the Juju controller, which is less secure and definitely not recommended when using Vault as a secure secrets store.)
+For production systems, it is recommended to replace EasyRSA with the [Vault charm][vault-charm].  This uses [HashiCorp's Vault][vault] to provide either a root or intermediate CA.  It can also be deployed HA, as well provide a secure secrets store which can be used to enable encryption-at-rest for CDK.  However, it requires a database to store its data in, and (depending on configuration) some manual steps will be required after deployment as well as after any reboot to unseal Vault so that the secrets, such as certificates and signing keys, can be accessed.
 
-### Deploying CDK with Vault
+### Deploying CDK with Vault as a Root CA
 
 You can replace EasyRSA with Vault by deploying with the following overlay:
 
@@ -54,6 +54,8 @@ applications:
   vault:
     charm: cs:~openstack-charmers/vault
     num_units: 1
+    options:
+      auto-generate-root-ca-cert: true
   percona-cluster:
     charm: cs:percona-cluster
     num_units: 1
@@ -89,30 +91,18 @@ exit
 juju run-action vault/0 authorize-charm token={charm token}
 ```
 
-Note that it is **critical** that you save all 5 unseal keys as well as the root token.  If the Vault unit is ever rebooted, you will have to repeat the unseal steps (but not the init step).
-
-Once unsealed, you must either generate a root CA certificate or get a signing request signed by a root CA to have Vault act as an intermediary CA.
-
-### Using Vault as a Root CA
-
-To use Vault as a root CA, you just need to generate a root CA certificate:
-
-```
-juju run-action vault/0 generate-root-ca max-ttl=696h
-```
-
-Note: Due to [a bug][vault-bug-ttl], the `max-ttl` must be set to less than 30 days (720 hours).  After 30 days, the root certificate will need to be regenerated and all certificates reissued.
+Note that it is **critical** that you save all 5 unseal keys as well as the root token.  If the Vault unit is ever rebooted, you will have to repeat the unseal steps (but not the init step) before the CA can become functional again.
 
 ### Using Vault as an Intermediary CA
 
-tbd
+If you don't wish for Vault to act as a self-signed root CA, you can remove the `auto-generate-root-ca-cert: true` option from the overlay and follow [these instructions][vault-guide-csr] to generate a [Certificate Signing Request (CSR)][csr], have it signed by a trusted root CA, and upload it back to Vault.
 
 ### Using Vault in Auto-Unseal Mode
 
-If you are not planning to use Vault as a secure secrets store and don't want to deal with unsealing Vault, you can use the following command to enable auto-unseal mode (or add it to the overlay, above):
+The Vault charm supports the ability to store and manage the unseal keys and root token using Juju [leadership data][leadership].  Note that this means that the unseal keys are thus available from the machine that Vault is running on, significantly reducing the security of Vault, particularly in relation to serving as a secure secrets store.  If you are comfortable with this reduction in security and don't want to have to deal with the manual steps involved in managing the unseal keys and root token, you can add the following to the `options` section of `vault` in the overlay above:
 
-```
-juju config vault totally-unsecure-auto-unlock=true
+```yaml
+    totally-unsecure-auto-unlock: true
 ```
 
 ### Using Vault with HA
@@ -154,6 +144,8 @@ More details can be found [in the guide][vault-guide-ha].
 [HA]: https://en.wikipedia.org/wiki/High_availability
 [vault-guide-unseal]: https://docs.openstack.org/project-deploy-guide/charm-deployment-guide/latest/app-vault.html#initialize-and-unseal-vault
 [vault-guide-ha]: https://docs.openstack.org/project-deploy-guide/charm-deployment-guide/latest/app-vault.html#enabling-ha
+[vault-guide-csr]: https://docs.openstack.org/project-deploy-guide/charm-deployment-guide/latest/app-certificate-management.html
+[csr]: https://en.wikipedia.org/wiki/Certificate_signing_request
 [expose]: https://docs.jujucharms.com/charms-exposing
 [hacluster]: https://jujucharms.com/hacluster
 [vault-bug-ttl]: https://bugs.launchpad.net/vault-charm/+bug/1788945
