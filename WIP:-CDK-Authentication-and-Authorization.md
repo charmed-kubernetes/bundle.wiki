@@ -123,6 +123,32 @@ data:
       }
     ]
 ```
-The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster. 
+The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster.
+
+## Dashboard access with Keystone users.
+Since the Kubernetes API server can only validate tokens, the dashboard login requires a token. A token can be retreived with the following script:
+
+```
+curl -s -i \
+  -H "Content-Type: application/json" \
+  -d '
+{ "auth": {
+    "identity": {
+      "methods": ["password"],
+      "password": {
+        "user": {
+          "name": "'"${OS_USERNAME}"'",
+          "domain": { "name": "'"${OS_DOMAIN_NAME}"'" },
+          "password": "'"${OS_PASSWORD}"'"
+        }
+      }
+    }
+  }
+}' \
+  "${OS_AUTH_URL}/auth/tokens" |grep 'X-Subject-Token'|awk -F ': ' '{print $2}'
+```
+Login would then be done via the token option:
+
+[[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/kubernetes_dash.png]]
 # LDAP via Keystone
 Keystone has the ability to use LDAP for authentication. The keystone charm is related to the keystone charm in order to support LDAP. You can read about that on the [keystone-ldap charm page](https://jujucharms.com/keystone-ldap)
