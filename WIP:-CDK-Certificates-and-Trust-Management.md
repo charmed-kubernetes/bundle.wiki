@@ -99,7 +99,7 @@ If you don't wish for Vault to act as a self-signed root CA, you can remove the 
 
 ### Using Vault in Auto-Unseal Mode
 
-The Vault charm supports the ability to store and manage the unseal keys and root token using Juju [leadership data][leadership].  Note that this means that the unseal keys are thus available from the machine that Vault is running on, significantly reducing the security of Vault, particularly in relation to serving as a secure secrets store.  If you are comfortable with this reduction in security and don't want to have to deal with the manual steps involved in managing the unseal keys and root token, you can add the following to the `options` section of `vault` in the overlay above:
+The Vault charm supports the ability to store and manage the unseal keys and root token using Juju [leadership data][leadership].  Note that this means that the unseal keys can be accessed at any time from the machine that Vault is running on, significantly reducing the security of Vault, particularly with respect to serving as a secure secrets store.  If you are comfortable with this reduction in security and don't want to have to deal with the manual steps involved in managing the unseal keys and root token, you can add the following to the `options` section of `vault` in the overlay above:
 
 ```yaml
     totally-unsecure-auto-unlock: true
