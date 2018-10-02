@@ -23,11 +23,14 @@ applications:
   keystone:
     charm: cs:bionic/keystone
     expose: true
+    num_units: 1
   mysql:
     charm: cs:xenial/mysql
+    num_units: 1
   openstack-dashboard:
     charm: cs:bionic/openstack-dashboard
     expose: true
+    num_units: 1
 relations:
   - ['keystone', 'mysql']
   - ['keystone:identity-service', 'openstack-dashboard:identity-service']
