@@ -24,13 +24,13 @@ applications:
     charm: cs:bionic/keystone
     expose: true
   mysql:
-    charm: cs:mysql
+    charm: cs:xenial/mysql
   openstack-dashboard:
     charm: cs:bionic/openstack-dashboard
     expose: true
 relations:
-  - [keystone, mysql]
-  - [keystone:identity-service, openstack-dashboard:identity-service]
+  - ['keystone', 'mysql']
+  - ['keystone:identity-service', 'openstack-dashboard:identity-service']
 ```
 
 Save this as `keystone.yaml` and deploy with:
