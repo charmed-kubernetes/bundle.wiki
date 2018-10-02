@@ -21,14 +21,17 @@ To deploy with Juju, you can use the following bundle:
 ```yaml
 applications:
   keystone:
-    charm: cs:bionic/keystone
+    charm: cs:keystone
+    series: bionic
     expose: true
     num_units: 1
   mysql:
-    charm: cs:xenial/mysql
+    charm: cs:mysql
+    series: xenial
     num_units: 1
   openstack-dashboard:
-    charm: cs:bionic/openstack-dashboard
+    charm: cs:openstack-dashboard
+    series: bionic
     expose: true
     num_units: 1
 relations:
