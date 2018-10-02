@@ -48,10 +48,11 @@ After creating, be sure to set the domain context so users and roles are added t
 
 #### Create role for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_role.png]]
-Repeat the process for k8s_viewer and k8s_user if desired. These values match with the keystone-policy configuration option on the kubernetes-master charm.
+Repeat the process for `k8s-viewers` and `k8s-users` if desired. These values match with the `keystone-policy` configuration option on the kubernetes-master charm.
 
 #### Create project for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_project.png]]
+As with the roles, the project name must match the value in the `keystone-policy` configuration option on the kubernetes-master charm.
 
 #### Create user for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_user.png]]
@@ -62,7 +63,7 @@ Ensure the user is added to the project created above.
 2. `juju relate kubernetes-master keystone`
 3. Grab a coffee if you deployed Kubernetes. If just relating, it will only take a few minutes to settle. This can be monitored with `watch --color juju status --color`.
 4. `juju scp kubernetes-master/0:config ~/.kube/config`
-5. `juju scp kubernetes-master/0:kube-keystone.sh ~/ && sh ~/kube-keystone.sh`
+5. `juju scp kubernetes-master/0:kube-keystone.sh ~/kube-keystone.sh`
 6. Edit ~/kube-keystone.sh to suit the user.
 7. `source ~/kube-keystone.sh`
 8. `snap install client-keystone-auth`
