@@ -72,6 +72,7 @@ Ensure the user is added to the project created above.
 5. `juju scp kubernetes-master/0:kube-keystone.sh ~/kube-keystone.sh`
 6. Edit ~/kube-keystone.sh to suit the user.
 7. `source ~/kube-keystone.sh`
+8. `sudo snap install kubectl` (1.11 or greater is needed)
 8. `sudo snap install client-keystone-auth`
 
 Keystone should now be working for Kubernetes.
