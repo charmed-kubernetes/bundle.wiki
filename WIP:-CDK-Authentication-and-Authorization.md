@@ -1,7 +1,86 @@
-# NOTE
-## special charm revs needed
+# NOTE: Remove below once this doc is no longer WIP
 This works with `cs:~knobby/kubernetes-master-119` and `cs:~containers/flannel-130`.
 Adjust your cdk bundle appropriately. This will go away once ~containers charms are released.
+This wiki was verified with the following bundle:
+```yaml
+description: A highly-available, production-grade Kubernetes cluster.
+series: xenial
+services:
+  easyrsa:
+    annotations:
+      gui-x: '450'
+      gui-y: '550'
+    charm: cs:~containers/easyrsa-68
+    constraints: root-disk=8G
+    num_units: 1
+  etcd:
+    annotations:
+      gui-x: '800'
+      gui-y: '550'
+    charm: cs:~containers/etcd-126
+    constraints: root-disk=8G
+    num_units: 1
+    options:
+      channel: 3.2/stable
+  flannel:
+    annotations:
+      gui-x: '450'
+      gui-y: '750'
+    charm: cs:~containers/flannel-130
+  kubeapi-load-balancer:
+    annotations:
+      gui-x: '450'
+      gui-y: '250'
+    charm: cs:~containers/kubeapi-load-balancer-88
+    constraints: root-disk=8G
+    expose: true
+    num_units: 1
+  kubernetes-master:
+    annotations:
+      gui-x: '800'
+      gui-y: '850'
+    charm: cs:~knobby/kubernetes-master-119
+    constraints: cores=2 mem=4G root-disk=16G
+    num_units: 1
+    options:
+      channel: 1.11/stable
+  kubernetes-worker:
+    annotations:
+      gui-x: '100'
+      gui-y: '850'
+    charm: cs:~containers/kubernetes-worker-163
+    constraints: cores=4 mem=4G root-disk=16G
+    expose: true
+    num_units: 1
+    options:
+      channel: 1.11/stable
+relations:
+- - kubernetes-master:kube-api-endpoint
+  - kubeapi-load-balancer:apiserver
+- - kubernetes-master:loadbalancer
+  - kubeapi-load-balancer:loadbalancer
+- - kubernetes-master:kube-control
+  - kubernetes-worker:kube-control
+- - kubernetes-master:certificates
+  - easyrsa:client
+- - etcd:certificates
+  - easyrsa:client
+- - kubernetes-master:etcd
+  - etcd:db
+- - kubernetes-worker:certificates
+  - easyrsa:client
+- - kubernetes-worker:kube-api-endpoint
+  - kubeapi-load-balancer:website
+- - kubeapi-load-balancer:certificates
+  - easyrsa:client
+- - flannel:etcd
+  - etcd:db
+- - flannel:cni
+  - kubernetes-master:cni
+- - flannel:cni
+  - kubernetes-worker:cni
+```
+# NOTE: Remove above once this doc is no longer WIP
 
 # Basic Authentication
 By default, CDK will use basic authentication for client communications. This is just simple username and password authentication.
