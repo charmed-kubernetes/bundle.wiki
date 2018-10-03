@@ -1,3 +1,8 @@
+# NOTE
+## special charm revs needed
+This works with `cs:~knobby/kubernetes-master-119` and `cs:~containers/flannel-130`.
+Adjust your cdk bundle appropriately. This will go away once ~containers charms are released.
+
 # Basic Authentication
 By default, CDK will use basic authentication for client communications. This is just simple username and password authentication.
 # Keystone
