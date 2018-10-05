@@ -129,7 +129,7 @@ Save this as `keystone.yaml` and deploy with:
 juju deploy ./keystone.yaml
 ```
 
-Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server.
+Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server. On a public cloud provider, this is as easy as `juju expose keystone` and `juju expose openstack-dashboard`, but please consider the security implications of exposing your production servers.
 
 #### Create domain for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/add_domain.png]]
