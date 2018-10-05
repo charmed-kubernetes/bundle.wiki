@@ -241,27 +241,7 @@ data:
 The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster.
 
 ## Dashboard access with Keystone users.
-Since the Kubernetes API server can only validate tokens, the dashboard login requires a token. A token can be retreived with the following script:
-
-```
-curl -s -i \
-  -H "Content-Type: application/json" \
-  -d '
-{ "auth": {
-    "identity": {
-      "methods": ["password"],
-      "password": {
-        "user": {
-          "name": "'"${OS_USERNAME}"'",
-          "domain": { "name": "'"${OS_DOMAIN_NAME}"'" },
-          "password": "'"${OS_PASSWORD}"'"
-        }
-      }
-    }
-  }
-}' \
-  "${OS_AUTH_URL}/auth/tokens" |grep 'X-Subject-Token'|awk -F ': ' '{print $2}'
-```
+Since the Kubernetes API server can only validate tokens, the dashboard login requires a token. A token can be retrieved with the function embedded in the kube-keystone script. After sourcing the script for the environment variables, simply type `get_keystone_token` on the command prompt and a login token will be printed.
 Login would then be done via the token option:
 
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/kubernetes_dash.png]]
