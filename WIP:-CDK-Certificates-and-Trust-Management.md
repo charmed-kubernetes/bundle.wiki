@@ -52,7 +52,7 @@ applications:
     # it's currently not possible to remove an application in an overlay
     num_units: 0
   vault:
-    charm: cs:~openstack-charmers/vault
+    charm: cs:~openstack-charmers-next/vault
     num_units: 1
     options:
       auto-generate-root-ca-cert: true
@@ -124,7 +124,7 @@ More details can be found [in the guide][vault-guide-ha].
 [websockets]: https://en.wikipedia.org/wiki/WebSocket
 [cloud-init]: https://cloud-init.io/
 [relation]: https://docs.jujucharms.com/2.4/en/juju-concepts#relation
-[vault-charm]: https://jujucharms.com/u/openstack-charmers/vault/
+[vault-charm]: https://jujucharms.com/u/openstack-charmers-next/vault/
 [vault]: https://www.vaultproject.io
 [easyrsa-charm]: https://jujucharms.com/u/containers/easyrsa/
 [easy-rsa]: https://github.com/OpenVPN/easy-rsa
