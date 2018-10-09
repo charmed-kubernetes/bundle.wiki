@@ -7,6 +7,7 @@ Most recent stable bundle for each Kubernetes version.
 
 | k8s version | CDK bundle |
 | --- | --- |
+| 1.12.x         | [canonical-kubernetes-296](https://api.jujucharms.com/charmstore/v5/~containers/bundle/canonical-kubernetes-296/archive/bundle.yaml?channel=stable) |
 | 1.11.x         | [canonical-kubernetes-217](https://api.jujucharms.com/charmstore/v5/~containers/bundle/canonical-kubernetes-217/archive/bundle.yaml?channel=stable) |
 | 1.10.5+         | [canonical-kubernetes-211](https://api.jujucharms.com/charmstore/v5/~containers/bundle/canonical-kubernetes-211/archive/bundle.yaml?channel=stable)  |
 | 1.10.x         | [canonical-kubernetes-188](https://api.jujucharms.com/charmstore/v5/~containers/bundle/canonical-kubernetes-188/archive/bundle.yaml?channel=stable) |
