@@ -5,6 +5,7 @@ See https://docs.docker.com/registry/ for details.
 ```
 juju deploy canonical-kubernetes
 juju deploy docker-registry
+juju relate docker-registry kubernetes-master
 juju relate docker-registry kubernetes-worker
 ```
 
@@ -26,3 +27,11 @@ This can be enabled by deploying and relating to TLS provider, such as easyrsa:
 juju deploy easyrsa
 juju relate easyrsa docker-registry
 ```
+
+# Using basic auth
+
+# Deploying to a network space
+
+# Automate image setup with charm relations
+
+# Additional registry actions
