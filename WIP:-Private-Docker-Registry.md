@@ -7,7 +7,7 @@ images. See https://docs.docker.com/registry/ for details.
 
 ## Deployment
 
-The registry is deployed as a stand alone service and supports integration
+The registry is deployed as a stand alone application and supports integration
 with clients that implement the [docker-registry][interface] interface.
 
 [interface]: https://github.com/juju-solutions/interface-docker-registry
@@ -16,6 +16,31 @@ with clients that implement the [docker-registry][interface] interface.
 
 ```bash
 juju deploy ~containers/docker-registry
+```
+
+### Secure Registry with TLS
+
+The `docker-registry` charm supports TLS via the `tls-certificates` relation.
+This can be enabled by deploying and relating to a TLS provider, such as
+`easyrsa`:
+
+```bash
+juju deploy ~containers/docker-registry
+juju deploy easyrsa
+juju relate easyrsa docker-registry
+```
+
+### Deploying with a proxy
+
+The `docker-registry` charm supports an `http` proxy relation that allows
+operators to control how the registry is exposed on the network. This is
+achieved by relating to a proxy provider, such as `haproxy`:
+
+```bash
+juju deploy ~containers/docker-registry
+juju deploy haproxy
+juju relate haproxy docker-registry
+juju expose haproxy
 ```
 
 ### Integration with Kubernetes
@@ -58,19 +83,6 @@ And finally, Sonatype Nexus and Rancher use:
 
 - sonatype/nexus3:latest
 - rancher/rancher:latest
-
-### Enabling TLS
-
-The `docker-registry` charm supports TLS via the `tls-certificates` relation.
-This can be enabled by deploying and relating to TLS provider, such as
-easyrsa:
-
-```bash
-juju deploy easyrsa
-juju relate easyrsa docker-registry
-```
-
-### Deploying to a network space
 
 ## Hosting Images
 
