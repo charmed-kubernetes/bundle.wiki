@@ -1,14 +1,16 @@
 # Introduction
 
-The `docker-registry` charm provides storage and distribution of docker
+The [docker-registry][charm] charm provides storage and distribution of docker
 images. See https://docs.docker.com/registry/ for details.
+
+[charm]: http://jujucharms.com/u/containers/docker-registry
 
 ## Deployment
 
 The registry is deployed as a stand alone service and supports integration
-with clients that implement the [docker-registry][] interface.
+with clients that implement the [docker-registry][interface] interface.
 
-[docker-registry]: https://github.com/juju-solutions/interface-docker-registry
+[interface]: https://github.com/juju-solutions/interface-docker-registry
 
 ### Standalone Registry
 
@@ -24,6 +26,38 @@ juju deploy canonical-kubernetes
 juju relate docker-registry kubernetes-master
 juju relate docker-registry kubernetes-worker
 ```
+
+#### Images used in Kubernetes
+
+Minimally, Kubernetes uses the following docker images:
+
+- k8s.gcr.io/pause-amd64:3.1
+- quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
+- sudo docker pull k8s.gcr.io/defaultbackend:1.4
+
+CDK supports optional addons for things like the Kubernetes dashboard,
+Heapster, kube-dns, etc. Enabling these addons uses the following additional
+images:
+
+- cdkbot/addon-resizer-amd64:1.8.1
+- k8s.gcr.io/heapster-amd64:v1.5.3
+- k8s.gcr.io/heapster-influxdb-amd64:v1.3.3
+- k8s.gcr.io/heapster-grafana-amd64:v4.4.3
+- k8s.gcr.io/k8s-dns-kube-dns-amd64:1.14.10
+- k8s.gcr.io/k8s-dns-dnsmasq-nanny-amd64:1.14.10
+- k8s.gcr.io/k8s-dns-sidecar-amd64:1.14.10
+- k8s.gcr.io/kubernetes-dashboard-amd64:v1.8.3
+- k8s.gcr.io/metrics-server-amd64:v0.2.1
+
+For Calico/Canal support, the following images are used:
+
+- quay.io/calico/node:v2.6.10
+- quay.io/calico/kube-controllers:v1.0.4
+
+And finally, Sonatype Nexus and Rancher use:
+
+- sonatype/nexus3:latest
+- rancher/rancher:latest
 
 ### Enabling TLS
 
@@ -55,8 +89,31 @@ given `image` and subsequently tag/push it.
 The default image tag is 'https://[private-ip|http-host]/name:version'. This
 can be overriden by specifying the `tag` action paramenter.
 
-## Using basic auth
+## Configuration
 
-## Automate image setup with charm relations
+### Using Basic Authentication
 
-## Additional registry actions
+Basic auth support can be enabled by setting charm configuration options:
+
+```bash
+juju config docker-registry \
+  auth-token-issuer=<name> \
+  auth-token-realm=<location> \
+  auth-token-root-certs=<cert-bundle> \
+  auth-token-service=<server>
+```
+
+### Swift Storage
+
+The charm supports Swift configuration options that can be used to store
+images in a Swift backend:
+
+```bash
+juju config docker-registry \
+  storage-swift-authurl=<url> \
+  storage-swift-container=<container> \
+  storage-swift-password=<pass> \
+  storage-swift-region=<region> \
+  storage-swift-tenant=<tenant> \
+  storage-swift-username=<user>
+```
