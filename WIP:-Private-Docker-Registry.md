@@ -14,31 +14,36 @@ with clients that implement the [docker-registry][interface] interface.
 
 ### Standalone Registry
 
+For testing purposes, a simple, insecure registry can be deployed with:
+
 ```bash
 juju deploy ~containers/docker-registry
 ```
 
 ### Secure Registry with TLS
 
-The `docker-registry` charm supports TLS via the `tls-certificates` relation.
-This can be enabled by deploying and relating to a TLS provider, such as
-`easyrsa`:
+The registry charm supports TLS via the `tls-certificates` relation. This can
+be enabled by deploying and relating to a TLS provider, such as `easyrsa`:
 
 ```bash
 juju deploy ~containers/docker-registry
 juju deploy easyrsa
+
 juju relate easyrsa docker-registry
 ```
 
-### Deploying with a proxy
+### Secure Proxied Registry
 
-The `docker-registry` charm supports an `http` proxy relation that allows
-operators to control how the registry is exposed on the network. This is
-achieved by relating to a proxy provider, such as `haproxy`:
+The registry charm supports an `http` proxy relation that allows operators to
+control how the registry is exposed on the network. This is achieved by
+relating to a proxy provider, such as `haproxy`:
 
 ```bash
 juju deploy ~containers/docker-registry
+juju deploy easyrsa
 juju deploy haproxy
+
+juju relate easyrsa docker-registry
 juju relate haproxy docker-registry
 juju expose haproxy
 ```
@@ -48,6 +53,7 @@ juju expose haproxy
 ```bash
 juju deploy ~containers/docker-registry
 juju deploy canonical-kubernetes
+
 juju relate docker-registry kubernetes-master
 juju relate docker-registry kubernetes-worker
 ```
