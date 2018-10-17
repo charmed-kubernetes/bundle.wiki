@@ -164,6 +164,8 @@ Keystone should now be working for Kubernetes.
 ## Notes
 The kubectl config created by the kubernetes-master charm will have the address it uses to connect to Keystone. If the machine that is used with kubectl is unable to reach that address, the file ~/.kube/config will require editing to alter the public address of the Keystone server.
 
+The client binary client-keystone-auth is currently only available as a snap. Another option is to build from the source located in the [cloud-provider-openstack](https://github.com/kubernetes/cloud-provider-openstack/releases) github repository.
+
 ## Details
 External webhook auth on Kubernetes involves the api server contacting a REST endpoint. In Keystone's case, this is a pod running in the Kubernetes cluster. That pod then contacts the Keystone server to authenticate the user and returns information back to the api server.
 
