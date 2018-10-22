@@ -1,6 +1,6 @@
 # NOTE: Remove below once this doc is no longer WIP
-This works with `cs:~knobby/kubernetes-master-119` and `cs:~containers/flannel-130`.
-Adjust your cdk bundle appropriately. This will go away once ~containers charms are released.
+This works with th edge versions of `cs:~containers/kubernetes-master` and `cs:~containers/flannel`.
+Adjust your cdk bundle appropriately. This will go away once the charms are released to stable.
 This wiki was verified with the following bundle:
 ```yaml
 description: A highly-available, production-grade Kubernetes cluster.
@@ -10,14 +10,14 @@ services:
     annotations:
       gui-x: '450'
       gui-y: '550'
-    charm: cs:~containers/easyrsa-68
+    charm: cs:~containers/easyrsa-117
     constraints: root-disk=8G
     num_units: 1
   etcd:
     annotations:
       gui-x: '800'
       gui-y: '550'
-    charm: cs:~containers/etcd-126
+    charm: cs:~containers/etcd-209
     constraints: root-disk=8G
     num_units: 1
     options:
@@ -26,12 +26,12 @@ services:
     annotations:
       gui-x: '450'
       gui-y: '750'
-    charm: cs:~containers/flannel-130
+    charm: cs:~containers/flannel-229
   kubeapi-load-balancer:
     annotations:
       gui-x: '450'
       gui-y: '250'
-    charm: cs:~containers/kubeapi-load-balancer-88
+    charm: cs:~containers/kubeapi-load-balancer-162
     constraints: root-disk=8G
     expose: true
     num_units: 1
@@ -39,21 +39,21 @@ services:
     annotations:
       gui-x: '800'
       gui-y: '850'
-    charm: cs:~knobby/kubernetes-master-119
+    charm: cs:~containers/kubernetes-master-338
     constraints: cores=2 mem=4G root-disk=16G
     num_units: 1
     options:
-      channel: 1.11/stable
+      channel: 1.12/stable
   kubernetes-worker:
     annotations:
       gui-x: '100'
       gui-y: '850'
-    charm: cs:~containers/kubernetes-worker-163
+    charm: cs:~containers/kubernetes-worker-239
     constraints: cores=4 mem=4G root-disk=16G
     expose: true
     num_units: 1
     options:
-      channel: 1.11/stable
+      channel: 1.12/stable
 relations:
 - - kubernetes-master:kube-api-endpoint
   - kubeapi-load-balancer:apiserver
