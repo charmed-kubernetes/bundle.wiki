@@ -35,7 +35,7 @@ options if needed.
 
 ```bash
 export IP=`juju run --unit docker-registry/0 'network-get website --ingress-address'`
-export PORT=`juju config docker-registry port`
+export PORT=`juju config docker-registry registry-port`
 export REGISTRY=$IP:$PORT
 ```
 
@@ -119,13 +119,17 @@ pushed. Here's an example of pushing the default backend image to our
 registry:
 
 ```bash
-juju run-action docker-registry/0 push image=k8s.gcr.io/defaultbackend-amd64:1.5 --wait
-unit-docker-registry-0:
-  id: 1f1d7427-cbc2-4d22-8b70-7b9acdf1cafc
+juju run-action docker-registry/0 \
+  push \
+  image=k8s.gcr.io/defaultbackend-amd64:1.5 \
+  tag=$REGISTRY/defaultbackend-amd64:1.5 \
+  --wait
+...
   results:
     outcome: success
     raw: pushed 172.31.28.74:5000/k8s.gcr.io/defaultbackend-amd64:1.5
   status: completed
+...
 ```
 
 ## Using Hosted Images
@@ -134,13 +138,15 @@ The last thing to do is tell k8s to use our registry's image:
 
 ```bash
 juju config kubernetes-worker \
-  default-backend-image=$REGISTRY/k8s.gcr.io/defaultbackend-amd64:1.5
+  default-backend-image=$REGISTRY/defaultbackend-amd64:1.5
 ```
 
 Repeat for other config-managed images (e.g. `nginx-image`) that you have
 pushed to your registry.
 
 >Note: unlike individual configurable images on k8s-workers, images used
-by `cdk-addons` are controlled by a k8s-master config option, which can be
-set like: `juju config kubernetes-master addons-registry=$REGISTRY`
+by `cdk-addons` are controlled by a k8s-master config option. Push the
+addon images (`kubernetes-dashboard`, `heapster`, etc) and tell k8s-master
+to use the registry when pulling addons:
+`juju config kubernetes-master addons-registry=$REGISTRY`
 
