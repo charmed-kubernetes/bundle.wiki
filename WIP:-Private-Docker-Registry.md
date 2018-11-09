@@ -5,66 +5,85 @@ images. See https://docs.docker.com/registry/ for details.
 
 [charm]: http://jujucharms.com/u/containers/docker-registry
 
-## Deployment
+## Deploy
 
 The registry is deployed as a stand alone application and supports integration
-with clients that implement the [docker-registry][interface] interface.
+with clients that implement the [docker-registry][interface] interface. Many
+deployment scenarios are described in the charm readme. For this guide, we'll
+set up a registry with TLS and basic (htpasswd) authentication enabled.
 
 [interface]: https://github.com/juju-solutions/interface-docker-registry
 
-### Standalone Registry
-
-For testing purposes, a simple, insecure registry can be deployed with:
+Deploy CDK (if needed), and setup the registry:
 
 ```bash
-juju deploy ~containers/docker-registry
-```
-
-### Secure Registry with TLS
-
-The registry charm supports TLS via the `tls-certificates` relation. This can
-be enabled by deploying and relating to a TLS provider, such as `easyrsa`:
-
-```bash
-juju deploy ~containers/docker-registry
-juju deploy easyrsa
-
-juju relate easyrsa docker-registry
-```
-
-### Secure Proxied Registry
-
-The registry charm supports an `http` proxy relation that allows operators to
-control how the registry is exposed on the network. This is achieved by
-relating to a proxy provider, such as `haproxy`:
-
-```bash
-juju deploy ~containers/docker-registry
-juju deploy easyrsa
-juju deploy haproxy
-
-juju relate easyrsa docker-registry
-juju relate haproxy docker-registry
-juju expose haproxy
-```
-
-### Integration with Kubernetes
-
-```bash
-juju deploy ~containers/docker-registry
 juju deploy canonical-kubernetes
+juju deploy ~containers/docker-registry --channel beta
+juju deploy ~containers/easyrsa
 
-juju relate docker-registry kubernetes-master
-juju relate docker-registry kubernetes-worker
+juju relate docker-registry easyrsa
+juju config docker-registry \
+  auth-basic-user='admin' \
+  auth-basic-password='redrum'
 ```
 
-#### Images used in Kubernetes
+## Verify
 
-Minimally, Kubernetes uses the following docker images:
+Make note of the registry address. By default, it is only accessible within
+the deployment model. See the charm readme for host and proxy configuration
+options if needed.
+
+```bash
+export IP=`juju run --unit docker-registry/0 'network-get website --ingress-address'`
+export PORT=`juju config docker-registry port`
+export REGISTRY=$IP:$PORT
+```
+
+Now verify basic auth is working:
+
+```bash
+juju run --unit docker-registry/0 "docker login -u admin -p redrum $REGISTRY"
+Login Succeeded
+...
+```
+
+## Docker on Kubernetes Workers
+
+Docker on the k8s workers needs to talk to the registry securely, so ensure
+proper certificates are in place:
+
+```bash
+juju run --application kubernetes-worker "mkdir -p /etc/docker/certs.d/$REGISTRY"
+juju run --application kubernetes-worker \
+  "ln -s /root/cdk/client.crt /etc/docker/certs.d/$REGISTRY/client.cert"
+juju run --application kubernetes-worker \
+  "ln -s /root/cdk/client.key /etc/docker/certs.d/$REGISTRY/client.key"
+```
+
+Now verify basic auth is working *from a k8s-worker*:
+
+```bash
+juju run --unit kubernetes-worker/0 "docker login -u admin -p redrum $REGISTRY"
+Login Succeeded
+...
+```
+
+Next, configure the k8s-workers with login credentials so they can
+authenticate non-interactively:
+
+```bash
+juju config kubernetes-worker \
+  docker-logins="[{\"server\": \"$REGISTRY\", \"username\": \"admin\", \"password\": \"redrum\"}]"
+```
+
+## Kubernetes Images
+
+Make a note of the images you want to host in the registry. Minimally,
+Kubernetes 1.1x uses the following:
 
 - k8s.gcr.io/pause-amd64:3.1
 - quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.16.1
-- sudo docker pull k8s.gcr.io/defaultbackend:1.4
+- k8s.gcr.io/defaultbackend-amd64:1.5
 
 CDK supports optional addons for things like the Kubernetes dashboard,
 Heapster, kube-dns, etc. Enabling these addons uses the following additional
@@ -92,46 +111,36 @@ And finally, Sonatype Nexus and Rancher use:
 
 ## Hosting Images
 
-To make an image available in your private docker registry, you must tag and
-push it. The `docker-registry` charm provides an action that will do this:
+For this guide, we are only hosting one image in our registry, but the
+following steps can be adjusted for any number of images you may need.
+
+To make an image available in the deployed registry, it must be tagged and
+pushed. Here's an example of pushing the default backend image to our
+registry:
 
 ```bash
-juju run-action --wait docker-registry push \
-  image=<image> pull=<True|False> tag=<optional-tag-name>
+juju run-action docker-registry/0 push image=k8s.gcr.io/defaultbackend-amd64:1.5 --wait
+unit-docker-registry-0:
+  id: 1f1d7427-cbc2-4d22-8b70-7b9acdf1cafc
+  results:
+    outcome: success
+    raw: pushed 172.31.28.74:5000/k8s.gcr.io/defaultbackend-amd64:1.5
+  status: completed
 ```
 
-By default, this action will tag/push a local image so it is available from
-your registry. If you specify `pull=True`, the action will first pull the
-given `image` and subsequently tag/push it.
+## Using Hosted Images
 
-The default image tag is 'https://[private-ip|http-host]/name:version'. This
-can be overriden by specifying the `tag` action paramenter.
-
-## Configuration
-
-### Using Basic Authentication
-
-Basic auth support can be enabled by setting charm configuration options:
+The last thing to do is tell k8s to use our registry's image:
 
 ```bash
-juju config docker-registry \
-  auth-token-issuer=<name> \
-  auth-token-realm=<location> \
-  auth-token-root-certs=<cert-bundle> \
-  auth-token-service=<server>
+juju config kubernetes-worker \
+  default-backend-image=$REGISTRY/k8s.gcr.io/defaultbackend-amd64:1.5
 ```
 
-### Swift Storage
+Repeat for other config-managed images (e.g. `nginx-image`) that you have
+pushed to your registry.
 
-The charm supports Swift configuration options that can be used to store
-images in a Swift backend:
+>Note: unlike individual configurable images on k8s-workers, images used
+by `cdk-addons` are controlled by a k8s-master config option, which can be
+set like: `juju config kubernetes-master addons-registry=$REGISTRY`
 
-```bash
-juju config docker-registry \
-  storage-swift-authurl=<url> \
-  storage-swift-container=<container> \
-  storage-swift-password=<pass> \
-  storage-swift-region=<region> \
-  storage-swift-tenant=<tenant> \
-  storage-swift-username=<user>
-```
