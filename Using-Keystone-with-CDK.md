@@ -100,27 +100,38 @@ Steps:
 #### Install Keystone
 Note that these instructions assume you are installing Queens, which comes by default in Ubuntu Bionic. If your login dashboard looks different than what is displayed, check the distribution of your install.
 
-To deploy with Juju, you can use the following bundle:
+To deploy with Juju, you can use the following bundle(taken from [openstack base bundle](https://jujucharms.com/openstack-base):
 
 ```yaml
+series: bionic
 applications:
   keystone:
-    charm: cs:keystone
-    series: bionic
-    expose: true
+    charm: cs:keystone-283
     num_units: 1
+    options:
+      openstack-origin: cloud:bionic-rocky
+      worker-multiplier: 0.25
   mysql:
-    charm: cs:mysql
-    series: xenial
+    charm: cs:percona-cluster-269
     num_units: 1
+    options:
+      innodb-buffer-pool-size: 256M
+      max-connections: 1000
   openstack-dashboard:
-    charm: cs:openstack-dashboard
-    series: bionic
-    expose: true
+    charm: cs:openstack-dashboard-266
     num_units: 1
+    expose: true
+    options:
+      openstack-origin: cloud:bionic-rocky
 relations:
-  - ['keystone', 'mysql']
-  - ['keystone:identity-service', 'openstack-dashboard:identity-service']
+- - keystone:shared-db
+  - mysql:shared-db
+- - openstack-dashboard:identity-service
+  - keystone:identity-service
+- - openstack-dashboard:shared-db
+  - mysql:shared-db
+- - keystone:identity-credentials
+  - kubernetes-master:keystone-credentials
 ```
 
 Save this as `keystone.yaml` and deploy with:
