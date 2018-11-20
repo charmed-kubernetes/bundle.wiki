@@ -89,6 +89,7 @@ Keystone can be used for authentication and authorization if desired. This invol
 
 ## Quickstart
 ### Keystone setup
+Note that Keystone v3 is required by the webhook. It will NOT work with v2 of the Keystone auth.
 If you just want to kick the tires, it's simple to get keystone setup with juju.
 Steps:
 1) install keystone, mysql, and the dashboard.
@@ -111,6 +112,7 @@ applications:
     options:
       openstack-origin: cloud:bionic-rocky
       worker-multiplier: 0.25
+      preferred-api-version: 3
   mysql:
     charm: cs:percona-cluster-269
     num_units: 1
@@ -140,14 +142,14 @@ Save this as `keystone.yaml` and deploy with:
 juju deploy ./keystone.yaml
 ```
 
-Note that keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server. On a public cloud provider, this is as easy as `juju expose keystone` and `juju expose openstack-dashboard`, but please consider the security implications of exposing your production servers.
+Note that Keystone will need to be reachable from the machine you're running kubectl on in order for the keystone auth to work. The client binary reaches out to the Keystone server directly to authenticate and get an authorization token, which is presented to the Kubernetes API server. On a public cloud provider, this is as easy as `juju expose keystone` and `juju expose openstack-dashboard`, but please consider the security implications of exposing your production servers.
 
-#### Create domain for Kubernetes
+#### Create the domain for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/add_domain.png]]
 After creating, be sure to set the domain context so users and roles are added to the proper domain
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/set_domain_context.png]]
 
-#### Create role for Kubernetes
+#### Create a role for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_role.png]]
 Repeat the process for `k8s-viewers` and `k8s-users` if desired. These values match with the `keystone-policy` configuration option on the kubernetes-master charm.
 
@@ -155,7 +157,7 @@ Repeat the process for `k8s-viewers` and `k8s-users` if desired. These values ma
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_project.png]]
 As with the roles, the project name must match the value in the `keystone-policy` configuration option on the kubernetes-master charm.
 
-#### Create user for Kubernetes
+#### Create a user for Kubernetes
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/create_user.png]]
 Ensure the user is added to the project created above.
 
