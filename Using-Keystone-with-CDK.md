@@ -269,7 +269,7 @@ Login would then be done via the token option:
 # LDAP via Keystone
 Keystone has the ability to use LDAP for authentication. The keystone charm is related to the keystone charm in order to support LDAP. You can read about that on the [keystone-ldap charm page](https://jujucharms.com/keystone-ldap)
 
-## Troubleshooting
+# Troubleshooting
 
 If things don't work, there usually isn't an obvious cause. Testing the steps is important to determine the cause of the problem.
 
