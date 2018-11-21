@@ -253,7 +253,7 @@ data:
       }
     ]
 ```
-The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster. The options for match portion of the policy file are user, project, role, and group. More information can be found on the [cloud-provider-openstack documentation](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/using-keystone-webhook-authenticator-and-authorizer.md).
+The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster. The options for the match portion of the policy file are user, project, role, and group. More information can be found on the [cloud-provider-openstack documentation](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/using-keystone-webhook-authenticator-and-authorizer.md).
 
 #### A note on authorization
 
