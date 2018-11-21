@@ -113,7 +113,7 @@ applications:
       openstack-origin: cloud:bionic-rocky
       worker-multiplier: 0.25
       preferred-api-version: 3
-  mysql:
+  mysql:I wouldn't be against a config option for 
     charm: cs:percona-cluster-269
     num_units: 1
     options:
@@ -253,7 +253,13 @@ data:
       }
     ]
 ```
-The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster.
+The format is very similar to RBAC and is a mapping of Keystone users and groups to permissions on the cluster. The options for match portion of the policy file are user, project, role, and group. More information can be found on the [cloud-provider-openstack documentation](https://github.com/kubernetes/cloud-provider-openstack/blob/master/docs/using-keystone-webhook-authenticator-and-authorizer.md).
+
+#### A note on authorization
+
+Kubernetes uses multiple authorization plugins. They are defined with `juju config kubernetes-master authorization-mode='Option1,Option2,Option3'` and Kubernetes will ask each plugin in order about the incoming request. The plugins can return authorized, denied, or unknown. The first plugin that returns authorized or denied will be the result for the incoming request. This means that order matters for the plugin list and that multiple authorization plugins can be used to define the entire policy for the cluster. For most deployments, it is impractical to create user accounts for all the services, so RBAC pairs well with Keystone. Specifically, the typical deployment including Keystone will use `juju config kubernetes-master authorization-mode='Node,Webhook,RBAC'`.
+
+Node is necessary to ensure kubelet can communicate to the api server, Keystone for most user authentication, and finally, RBAC to pick up accounts for things like the metrics server and the keystone authorization pod itself. Note that the token-based authentication will still work as well. The original context in the kubeconfig, juju-cluster, will still work to communicate with the cluster.
 
 ## Dashboard access with Keystone users.
 Since the Kubernetes API server can only validate tokens, the dashboard login requires a token. A token can be retrieved with the function embedded in the kube-keystone.sh script. After sourcing the script from the  instructions above, simply type `get_keystone_token` on the command prompt and a login token will be printed.
@@ -262,3 +268,151 @@ Login would then be done via the token option:
 [[https://github.com/juju-solutions/bundle-canonical-kubernetes/blob/mwilson/adding-keystone-images/docs/images/kubernetes_dash.png]]
 # LDAP via Keystone
 Keystone has the ability to use LDAP for authentication. The keystone charm is related to the keystone charm in order to support LDAP. You can read about that on the [keystone-ldap charm page](https://jujucharms.com/keystone-ldap)
+
+## Troubleshooting
+
+If things don't work, there usually isn't an obvious cause. Testing the steps is important to determine the cause of the problem.
+
+### Can you communicate with Keystone and get an authorization token.
+First is to verify that Keystone communication works from both your client and the kubernetes-worker machines. The easiest thing to do here is to copy the kube-keystone.sh script to the machines of interest from kubernetes-master with `juju scp kubernetes-master/0:kube-keystone.sh .`, edit the script to include you credentials, `source kube-keystone.sh` and then running `get_keystone_token`. This will produce a token from the Keystone server. If that isn't working, check firewalls settings and your Keystone server.
+
+### Are the pods for keystone authentication up and running properly
+The Keystone pods live in the kube-system namespace and read a configmap from Kubernetes for the policy. Check to make sure they are running:
+
+```bash
+$ kubectl -n kube-system get po
+NAME                                              READY   STATUS    RESTARTS   AGE
+k8s-keystone-auth-5c6b7f9b7c-mvvkx                1/1     Running   0          21m
+k8s-keystone-auth-5c6b7f9b7c-q2jfq                1/1     Running   0          21m
+```
+
+Check the logs of the pods for errors:
+
+```bash
+$ kubectl -n kube-system logs k8s-keystone-auth-5c6b7f9b7c-mvvkx
+W1121 05:02:02.878988       1 config.go:73] Argument --sync-config-file or --sync-configmap-name missing. Data synchronization between Keystone and Kubernetes is disabled.
+I1121 05:02:02.879139       1 keystone.go:527] Creating kubernetes API client.
+W1121 05:02:02.879151       1 client_config.go:548] Neither --kubeconfig nor --master was specified.  Using the inClusterConfig.  This might not work.
+I1121 05:02:02.893499       1 keystone.go:544] Kubernetes API client created, server version v1.12
+I1121 05:02:02.998944       1 keystone.go:93] ConfigMaps synced and ready
+I1121 05:02:02.999045       1 keystone.go:101] Starting webhook server...
+I1121 05:02:02.999262       1 keystone.go:155] ConfigMap created or updated, will update the authorization policy.
+I1121 05:02:02.999459       1 keystone.go:171] Authorization policy updated.
+```
+
+Next, check the configmap and make sure it looks as you would expect:
+
+```bash
+$ kubectl -n kube-system get configmap k8s-auth-policy -o=yaml
+apiVersion: v1
+data:
+  policies: |
+    [
+      {
+        "resource": {
+          "verbs": ["get", "list", "watch"],
+          "resources": ["pods"],
+          "version": "*",
+          "namespace": "default"
+        },
+        "match": [
+          {
+            "type": "user",
+            "values": ["admin"]
+          },
+        ]
+      }
+    ]
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"policies":"[\n  {\n    \"resource\": {\n      \"verbs\": [\"get\", \"list\", \"watch\"],\n      \"resources\": [\"pods\"],\n      \"version\": \"*\",\n      \"namespace\": \"default\"\n    },\n    \"match\": [\n      {\n        \"type\": \"user\",\n        \"values\": [\"admin\"]\n      },\n    ]\n  }\n]\n"},"kind":"ConfigMap","metadata":{"annotations":{},"labels":{"k8s-app":"k8s-keystone-auth"},"name":"k8s-auth-policy","namespace":"kube-system"}}
+  creationTimestamp: 2018-11-21T02:38:12Z
+  labels:
+    k8s-app: k8s-keystone-auth
+  name: k8s-auth-policy
+  namespace: kube-system
+  resourceVersion: "16736"
+  selfLink: /api/v1/namespaces/kube-system/configmaps/k8s-auth-policy
+  uid: 7dc0842b-ed36-11e8-82e1-06d4a9ac9e06
+```
+
+Next, verify the service exists and has endpoints
+```bash
+$ kubectl get svc -n kube-system
+NAME                        TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)             AGE
+heapster                    ClusterIP   10.152.183.49    <none>        80/TCP              136m
+**k8s-keystone-auth-service   ClusterIP   10.152.183.200   <none>        8443/TCP            105m**
+kube-dns                    ClusterIP   10.152.183.218   <none>        53/UDP,53/TCP       137m
+kubernetes-dashboard        ClusterIP   10.152.183.142   <none>        443/TCP             136m
+metrics-server              ClusterIP   10.152.183.245   <none>        443/TCP             136m
+monitoring-grafana          ClusterIP   10.152.183.2     <none>        80/TCP              136m
+monitoring-influxdb         ClusterIP   10.152.183.172   <none>        8083/TCP,8086/TCP   136m
+$ kubectl -n kube-system get ep
+NAME                        ENDPOINTS                       AGE
+heapster                    10.1.20.4:8082                  136m
+**k8s-keystone-auth-service   10.1.20.5:8443,10.1.32.4:8443   105m**
+kube-controller-manager     <none>                          136m
+kube-dns                    10.1.31.6:53,10.1.31.6:53       136m
+kube-scheduler              <none>                          136m
+kubernetes-dashboard        10.1.31.3:8443                  136m
+metrics-server              10.1.32.2:443                   136m
+monitoring-grafana          10.1.31.2:3000                  136m
+monitoring-influxdb         10.1.31.2:8086,10.1.31.2:8083   136m
+```
+
+Attempt to use a token to auth with the Keystone service:
+```bash
+$ cat <<EOF | curl -ks -XPOST -d @- https://10.152.183.200:8443/webhook | python -mjson.tool
+{
+  "apiVersion": "authentication.k8s.io/v1beta1",
+  "kind": "TokenReview",
+  "metadata": {
+    "creationTimestamp": null
+  },
+  "spec": {
+    "token": "$(get_keystone_token)"
+  }
+}
+EOF
+
+{
+    "apiVersion": "authentication.k8s.io/v1beta1",
+    "kind": "TokenReview",
+    "metadata": {
+        "creationTimestamp": null
+    },
+    "spec": {
+        "token": "gAAAAABb9Yeel_62KoSb_fAL6RPMpGZ4-4y5RLqXq5YdY3PcIKpuIcZ8PoVPhQtHOR7fiPYpFQX_pAUZJ4yngSE_WbJeuX8c-pl5WgStNImmkH3sEvQ5nSfimGhQSH-k5ydCBhcor87AeN7dOS-X6zHMRrcyvnZffQ"
+    },
+    "status": {
+        "authenticated": true,
+        "user": {
+            "extra": {
+                "alpha.kubernetes.io/identity/project/id": [
+                    ""
+                ],
+                "alpha.kubernetes.io/identity/project/name": [
+                    ""
+                ],
+                "alpha.kubernetes.io/identity/roles": [],
+                "alpha.kubernetes.io/identity/user/domain/id": [
+                    "e1cbddf1b75340499109f0b88b28d472"
+                ],
+                "alpha.kubernetes.io/identity/user/domain/name": [
+                    "admin_domain"
+                ]
+            },
+            "groups": [
+                ""
+            ],
+            "uid": "432f311e7eb94689b10aee03293ab030",
+            "username": "admin"
+        }
+    }
+}
+
+Note that you need to change the IP address above to the address of your k8s-keystone-auth-service. This will talk to the webhook and verify that the token is valid and return information about the user.
+
+Finally, communication between the api server and the keystone service is verified. The easiest thing to do here is to look at the log for the apiserver for interesting information such as timeouts or errors with the webhook. `juju run --unit kubernetes-master/0 -- journalctl -u snap.kube-apiserver.daemon.service`
