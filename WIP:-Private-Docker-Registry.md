@@ -18,10 +18,10 @@ Deploy CDK (if needed), and setup the registry:
 
 ```bash
 juju deploy canonical-kubernetes
-juju deploy ~containers/docker-registry --channel beta
-juju deploy ~containers/easyrsa
+juju deploy ~containers/docker-registry
 
 juju relate docker-registry easyrsa
+juju relate docker-registry kubernetes-worker:docker-registry
 juju config docker-registry \
   auth-basic-user='admin' \
   auth-basic-password='redrum'
@@ -49,31 +49,16 @@ Login Succeeded
 
 ## Docker on Kubernetes Workers
 
-Docker on the k8s workers needs to talk to the registry securely, so ensure
-proper certificates are in place:
+Docker on the k8s workers needs to talk to the registry securely. By relating
+`docker-registry` and `kubernetes-worker`, appropriate certificates were added
+to `/etc/docker/certs.d` on all k8s workers.
 
-```bash
-juju run --application kubernetes-worker "mkdir -p /etc/docker/certs.d/$REGISTRY"
-juju run --application kubernetes-worker \
-  "ln -s /root/cdk/client.crt /etc/docker/certs.d/$REGISTRY/client.cert"
-juju run --application kubernetes-worker \
-  "ln -s /root/cdk/client.key /etc/docker/certs.d/$REGISTRY/client.key"
-```
-
-Now verify basic auth is working *from a k8s-worker*:
+Verify basic auth is working *from a k8s-worker*:
 
 ```bash
 juju run --unit kubernetes-worker/0 "docker login -u admin -p redrum $REGISTRY"
 Login Succeeded
 ...
-```
-
-Next, configure the k8s-workers with login credentials so they can
-authenticate non-interactively:
-
-```bash
-juju config kubernetes-worker \
-  docker-logins="[{\"server\": \"$REGISTRY\", \"username\": \"admin\", \"password\": \"redrum\"}]"
 ```
 
 ## Kubernetes Images
