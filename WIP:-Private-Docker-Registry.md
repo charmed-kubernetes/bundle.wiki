@@ -1,6 +1,6 @@
 # Introduction
 
-The [docker-registry][charm] charm provides storage and distribution of docker
+The [docker-registry][charm] charm provides storage and distribution of Docker
 images. See https://docs.docker.com/registry/ for details.
 
 [charm]: http://jujucharms.com/u/containers/docker-registry
@@ -47,7 +47,7 @@ Login Succeeded
 ...
 ```
 
-## Docker on Kubernetes Workers
+## Docker on Kubernetes workers
 
 Docker on the k8s workers needs to talk to the registry securely. By relating
 `docker-registry` and `kubernetes-worker`, appropriate certificates were added
@@ -61,7 +61,7 @@ Login Succeeded
 ...
 ```
 
-## Kubernetes Images
+## Kubernetes images
 
 Make a note of the images you want to host in the registry. Minimally,
 Kubernetes 1.1x uses the following:
@@ -94,7 +94,7 @@ And finally, Sonatype Nexus and Rancher use:
 - sonatype/nexus3:latest
 - rancher/rancher:latest
 
-## Hosting Images
+## Hosting images
 
 For this guide, we are only hosting one image in our registry, but the
 following steps can be adjusted for any number of images you may need.
@@ -117,7 +117,7 @@ juju run-action docker-registry/0 \
 ...
 ```
 
-## Using Hosted Images
+## Using hosted images
 
 The last thing to do is tell k8s to use our registry's image:
 
