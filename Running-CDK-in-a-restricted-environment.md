@@ -3,7 +3,7 @@
 * [Bootstrap an offline Juju environment](#bootstrap-an-offline-juju-environment)
 * [Install CDK using cdk-shrinkwrap](#install-cdk-using-cdk-shrinkwrap)
 * [The cdk-offline test harness](#the-cdk-offline-test-harness)
-
+* [Upgrades](#upgrades)
 
 # Set up a mirror
 
@@ -538,3 +538,52 @@ Finally, run the deployment script:
 
 Once complete, you should have a working CDK installation inside a
 simulated offline environment in AWS.
+
+# Upgrades
+
+## Snap packages
+
+In an internet-connected deployment, the charms download snap package updates directly from the snap store. In an offline deployment, where the charms can not communicate with the snap store, snap updates must be downloaded and attached to the charms manually. A script for doing this is shown below.
+
+```bash
+#!/bin/bash
+
+set -eux
+
+SNAP_CHANNEL="1.12/stable"
+
+ALL_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl kubelet"
+MASTER_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl"
+WORKER_SNAPS="kube-proxy kubelet kubectl"
+
+# Download latest snaps from designated channel
+for snap in $ALL_SNAPS
+do
+  snap download --channel=$SNAP_CHANNEL $snap
+done
+rm *.assert
+
+# Attach new snaps to master units
+for snap in $MASTER_SNAPS
+do
+  juju attach kubernetes-master $snap=`ls ${snap}_*.snap`
+done
+
+# Attach new snaps to worker units
+for snap in $WORKER_SNAPS
+do
+  juju attach kubernetes-worker $snap=`ls ${snap}_*.snap`
+done
+
+# Upgrade to new snaps on masters, one at a time
+for unit in `juju status --format json | jq -r '.applications|.["kubernetes-master"].units | keys[]'`
+do
+  juju run-action $unit upgrade --wait
+done
+
+# Upgrade to new snaps on workers, one at a time
+for unit in `juju status --format json | jq -r '.applications|.["kubernetes-worker"].units | keys[]'`
+do
+  juju run-action $unit upgrade --wait
+done
+```
