@@ -552,8 +552,8 @@ set -eux
 
 SNAP_CHANNEL="1.12/stable"
 
-ALL_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl kubelet"
-MASTER_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl"
+ALL_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl kubelet cdk-addons"
+MASTER_SNAPS="kube-apiserver kube-scheduler kube-controller-manager kube-proxy kubectl cdk-addons"
 WORKER_SNAPS="kube-proxy kubelet kubectl"
 
 # Download latest snaps from designated channel
