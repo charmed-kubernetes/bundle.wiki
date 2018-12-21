@@ -88,7 +88,7 @@ Apply elasticsearch-storage.yaml:
 kubectl apply -f elasticsearch-storage.yaml 
 ```
 
-Once you have a StorageClass available, delete the existing PVC and pods so Kubernetes will recreate them properly:
+Once you have a StorageClass available, delete the existing PVC and pods so Kubernetes will recreate them using the new StorageClass:
 ```
 kubectl delete pvc -n calico-monitoring es-data-es-data-tigera-elasticsearch-default-0
 kubectl delete pvc -n calico-monitoring es-data-es-master-tigera-elasticsearch-default-0
