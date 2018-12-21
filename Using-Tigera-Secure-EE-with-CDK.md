@@ -117,6 +117,6 @@ The kibana service is exposed as a NodePort on port 30601. Run the following com
 juju run --application kubernetes-worker open-port 30601
 ```
 
-NOTE: Please be advised that the Kibana does not require credentials to use. Don't open this port if your kubernetes-worker units are exposed on a network you do not trust.
+NOTE: Please be advised that Kibana does not require credentials to use. Don't open this port if your kubernetes-worker units are exposed on a network you do not trust.
 
 Then connect to `http://<kubernetes-worker-ip>:30601` in your web browser.
