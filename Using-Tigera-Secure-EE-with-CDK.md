@@ -17,7 +17,7 @@ NOTE: Tigera Secure EE's network traffic, much like Calico's, is filtered on man
 To start, deploy CDK with Tigera Secure EE:
 
 ```
-juju deploy cs:~cynerva/kubernetes-tigera-secure-ee-1
+juju deploy cs:~cynerva/kubernetes-tigera-secure-ee-4
 ```
 
 Configure the tigera-secure-ee charm with your license key and registry credentials:
