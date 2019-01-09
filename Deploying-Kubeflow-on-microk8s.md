@@ -60,7 +60,7 @@ print(sess.run(accuracy, feed_dict={x: mnist.test.images, y_: mnist.test.labels}
 When you are done, you can clean up the created resources with these commands:
 
 ```
-microk8s.kubectl delete ns $NAMESPACE
+microk8s.kubectl delete ns test
 juju kill-controller localhost-localhost -y -t0
 juju remove-cloud k8stest
 ```
