@@ -120,3 +120,16 @@ juju run --application kubernetes-worker open-port 30601
 NOTE: Please be advised that Kibana does not require credentials to use. Don't open this port if your kubernetes-worker units are exposed on a network you do not trust.
 
 Then connect to `http://<kubernetes-worker-ip>:30601` in your web browser.
+
+# Using a private Docker registry
+
+For a general introduction to using a private Docker registry with CDK, please refer to the following documentation: https://www.ubuntu.com/kubernetes/docs/docker-registry
+
+In addition to the steps documented there, you will need to configure Tigera Secure EE to use your registry:
+
+```
+export IP=`juju run --unit docker-registry/0 'network-get website --ingress-address'`
+export PORT=`juju config docker-registry registry-port`
+export REGISTRY=$IP:$PORT
+juju config tigera-secure-ee registry=$REGISTRY
+```
