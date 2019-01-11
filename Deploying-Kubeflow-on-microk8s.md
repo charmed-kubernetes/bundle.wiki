@@ -7,9 +7,9 @@ https://discourse.jujucharms.com/t/juju-kubernetes-and-microk8s/226
 Run these commands to start up Kubeflow locally:
 
 ```bash
-sudo snap install microk8s --edge --classic
 # Requires at least juju 2.5rc1
 sudo snap install juju --beta --classic
+sudo snap install microk8s --edge --classic
 
 # Set up juju and microk8s to play nicely together
 sudo microk8s.enable dns storage
@@ -83,10 +83,6 @@ cleanup() {
 trap cleanup EXIT
 
 set -eux
-
-# Requires at least juju 2.5rc1
-sudo snap install juju --beta --classic
-sudo snap install microk8s --edge --classic
 
 # Set up juju and microk8s to play nicely together
 sudo microk8s.enable dns storage
