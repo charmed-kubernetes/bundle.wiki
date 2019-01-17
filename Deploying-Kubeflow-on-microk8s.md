@@ -1,3 +1,7 @@
+Note: These instructions are being kept up-to-date over here:
+
+https://github.com/juju-solutions/bundle-kubeflow/blob/master/README.md
+
 These instructions will detail how to deploy Kubeflow on `microk8s`.
 
 This is a condensed version of the excellent instructions found here:
