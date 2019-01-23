@@ -123,6 +123,8 @@ Then connect to `http://<kubernetes-worker-ip>:30601` in your web browser.
 
 # Using a private Docker registry
 
+NOTE: There is currently an open issue that makes it impossible to run with a private registry. See https://github.com/juju-solutions/layer-tigera-secure-ee/issues/6
+
 For a general introduction to using a private Docker registry with CDK, please refer to the following documentation: https://www.ubuntu.com/kubernetes/docs/docker-registry
 
 In addition to the steps documented there, you will need to configure Tigera Secure EE to use your registry:
