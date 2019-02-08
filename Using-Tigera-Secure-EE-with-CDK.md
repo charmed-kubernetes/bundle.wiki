@@ -125,7 +125,34 @@ Then connect to `http://<kubernetes-worker-ip>:30601` in your web browser.
 
 For a general introduction to using a private Docker registry with CDK, please refer to the following documentation: https://www.ubuntu.com/kubernetes/docs/docker-registry
 
-In addition to the steps documented there, you will need to configure Tigera Secure EE to use your registry:
+In addition to the steps documented there, you will need to upload the following images to the registry:
+
+```
+docker.elastic.co/elasticsearch/elasticsearch-oss:6.4.1
+docker.elastic.co/kibana/kibana-oss:6.4.1
+quay.io/tigera/calicoctl:v2.2.1
+quay.io/tigera/calicoq:v2.2.1
+quay.io/tigera/cnx-apiserver:v2.2.1
+quay.io/tigera/cnx-manager:v2.2.1
+quay.io/tigera/cnx-manager-proxy:v2.2.1
+quay.io/tigera/cnx-node:v2.2.1
+quay.io/tigera/cnx-queryserver:v2.2.1
+quay.io/tigera/es-proxy:v2.2.1
+quay.io/tigera/fluentd:v2.2.1
+quay.io/tigera/kube-controllers:v2.2.1
+quay.io/tigera/typha:v2.2.1
+quay.io/coreos/configmap-reload:v0.0.1
+quay.io/coreos/prometheus-config-reloader:v0.0.3
+quay.io/coreos/prometheus-operator:v0.18.1
+quay.io/prometheus/alertmanager:v0.14.0
+quay.io/prometheus/prometheus:v2.2.1
+docker.io/giantswarm/tiny-tools:0.3.0
+docker.io/upmcenterprises/elasticsearch-operator:0.2.0
+docker.io/busybox:latest
+docker.io/alpine:3.7
+```
+
+And configure Tigera Secure EE to use the registry:
 
 ```
 export IP=`juju run --unit docker-registry/0 'network-get website --ingress-address'`
