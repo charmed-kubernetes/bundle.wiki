@@ -1,5 +1,3 @@
-NOTE: Support for Tigera Secure EE in CDK is in very early stages of development. Expect changes as development progresses.
-
 # Background
 
 Tigera Secure EE is a software-defined network solution that can be used with Kubernetes. For those familiar with Calico, Tigera Secure EE is essentially Calico with enterprise features on top.
@@ -12,12 +10,12 @@ Before you start, you will need:
 * Tigera Secure EE license key
 * Tigera private Docker registry credentials (provided as a Docker config.json)
 
-NOTE: Tigera Secure EE's network traffic, much like Calico's, is filtered on many clouds. It should work on MaaS, and can work on AWS with special configuration (to be documented later).
+> NOTE: Tigera Secure EE's network traffic, much like Calico's, is filtered on many clouds. It should work on MaaS, and can work on AWS with special configuration (to be documented later).
 
 To start, deploy CDK with Tigera Secure EE:
 
 ```
-juju deploy cs:~containers/kubernetes-tigera-secure-ee --channel edge
+juju deploy cs:~containers/kubernetes-tigera-secure-ee
 ```
 
 Configure the tigera-secure-ee charm with your license key and registry credentials:
@@ -30,11 +28,13 @@ juju config tigera-secure-ee \
 
 Wait for the deployment to settle before continuing on.
 
-# Adding storage for elasticsearch-operator
+# Using the built-in elasticsearch-operator
 
-The tigera-secure-ee charm deploys elasticsearch-operator into Kubernetes, which requires a StorageClass to create persistent volumes.
+> NOTE: elasticsearch-operator is only recommended for testing or demonstrative purposes. For production deployments, please skip down to the next section.
 
-For testing purposes, you can create a StorageClass using the hostpath provisioner. Create a file named `elasticsearch-storage.yaml` containing the following:
+For testing and quick start purposes, the tigera-secure-ee charm deploys [elasticsearch-operator](https://github.com/upmc-enterprises/elasticsearch-operator) into your Kubernetes cluster by default. For it to properly work, you will need to create a StorageClass.
+
+The easiest way to do this is with the hostpath provisioner. Create a file named `elasticsearch-storage.yaml` containing the following:
 
 ```
 # This manifest implements elasticsearch-storage using local host-path volumes.
@@ -96,8 +96,17 @@ kubectl delete po -n calico-monitoring es-data-tigera-elasticsearch-default-0
 kubectl delete po -n calico-monitoring es-master-tigera-elasticsearch-default-0
 ```
 
+For a more robust storage solution, consider deploying Ceph with CDK, as documented here: https://www.ubuntu.com/kubernetes/docs/storage
 
-For a more production-ready storage solution, consider deploying Ceph with CDK, as documented here: https://www.ubuntu.com/kubernetes/docs/storage
+# Using your own ElasticSearch
+
+Disable the built-in elasticsearch operator:
+
+```
+juju config tigera-secure-ee enable-elasticsearch-operator=false
+```
+
+Then follow this guide from Tigera: [Using your own ElasticSearch for logs](https://docs.tigera.io/v2.2/getting-started/kubernetes/installation/byo-elasticsearch)
 
 # Accessing cnx-manager
 
@@ -117,7 +126,7 @@ The kibana service is exposed as a NodePort on port 30601. Run the following com
 juju run --application kubernetes-worker open-port 30601
 ```
 
-NOTE: Please be advised that Kibana does not require credentials to use. Don't open this port if your kubernetes-worker units are exposed on a network you do not trust.
+> NOTE: Do not open this port if your kubernetes-worker units are exposed on a network you do not trust. Kibana does not require credentials to use.
 
 Then connect to `http://<kubernetes-worker-ip>:30601` in your web browser.
 
@@ -152,7 +161,7 @@ docker.io/busybox:latest
 docker.io/alpine:3.7
 ```
 
-And configure Tigera Secure EE to use the registry:
+And configure Tigera Secure EE to use the registry with this shell script:
 
 ```
 export IP=`juju run --unit docker-registry/0 'network-get website --ingress-address'`
