@@ -10,7 +10,7 @@ Before you start, you will need:
 * Tigera Secure EE license key
 * Tigera private Docker registry credentials (provided as a Docker config.json)
 
-> NOTE: Tigera Secure EE's network traffic, much like Calico's, is filtered on many clouds. It should work on MaaS, and can work on AWS with special configuration (to be documented later).
+> NOTE: Tigera Secure EE's network traffic, much like Calico's, is filtered on many clouds. It should work on MaaS, and can work on AWS if you manually configure instances to disable source/destination checking.
 
 To start, deploy CDK with Tigera Secure EE:
 
