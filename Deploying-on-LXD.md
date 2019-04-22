@@ -1,4 +1,4 @@
-Deploying CDK or kubernetes-core with the localhost (lxd) provider requires a special lxd profile. This lxd profile will give elevated privileges to the LXD containers comprising the infrastructure. You can see how the profile looks in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/canonical-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
+Deploying CDK or kubernetes-core with the localhost (lxd) provider requires a special lxd profile. This lxd profile will give elevated privileges to the LXD containers comprising the infrastructure. You can see how the profile looks in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
 
 ### NOTE: lxd 3.x is required
 ### NOTE: "dir" storage is required
@@ -38,7 +38,7 @@ Docker containers that require hardware access must be run in `--privileged` mod
 
 ### Apply the profile
 In a conjure-up assisted deployment this profile will get applied as part of the installation process.
-In a non conjure-up assisted deployment you need to manually apply the profile. To do so you need to replace  `##MODEL##` with the model name you have for Kubernetes and pass the profile to LXD as shown in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/canonical-kubernetes/steps/00_process-providertype/before-deploy):
+In a non conjure-up assisted deployment you need to manually apply the profile. To do so you need to replace  `##MODEL##` with the model name you have for Kubernetes and pass the profile to LXD as shown in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/before-deploy):
 
 ```
 sed "s/##MODEL##/$JUJU_MODEL/" "$(scriptPath)/lxd-profile.yaml" | lxc profile edit "juju-$JUJU_MODEL"
