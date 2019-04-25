@@ -2,7 +2,7 @@ If you are deploying the Canonical Distribution of Kubernetes behind a proxy (i.
 
 ## Model configuration
 
-> NOTE: Setting the `http-proxy`, `https-proxy`, and `no-proxy` model configs has been known to cause problems with the etcd charm. It is recommended to leave these blank and set the `juju-http-proxy`, `juju-https-proxy`, and `juju-no-proxy` model configs instead.
+_Warning: Setting the `http-proxy`, `https-proxy`, and `no-proxy` model configs has been known to cause problems with the etcd charm. It is recommended to leave these blank and set the `juju-http-proxy`, `juju-https-proxy`, and `juju-no-proxy` model configs instead._
 
 First, configure your model's `juju-http-proxy` and `juju-https-proxy` settings with your proxy (here we use `http://squid.internal:3128` as an example):
 
