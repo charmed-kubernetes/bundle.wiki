@@ -2,9 +2,9 @@
 
 > NOTE: Multus support is experimental and work is in progress. Expect this document to change over time.
 
-In this document, we'll cover how to deploy the Charmed Distribution of Kubernetes (CDK) with [Multus CNI](https://github.com/intel/multus-cni).
+This document covers the current state of [Multus CNI](https://github.com/intel/multus-cni) support in CDK, with instructions on how to deploy and use it.
 
-In the current proof of concept, Multus is provided as a config option in the kubernetes-master charm: `enable-multus-cni=true`.
+Multus support is currently in the POC stage. In the current POC, Multus is provided as a config option in the kubernetes-master charm: `enable-multus-cni=true`.
 
 # Limitations
 1. A CNI subordinate charm (flannel, calico, canal, tigera-secure-ee) is still required to act as the default network for Kubernetes-internal traffic.
