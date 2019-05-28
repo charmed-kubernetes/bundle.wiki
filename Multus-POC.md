@@ -4,7 +4,7 @@
 
 This document covers the current state of [Multus CNI](https://github.com/intel/multus-cni) support in CDK, with instructions on how to deploy and use it.
 
-Multus support is currently in the POC stage. In the current POC, Multus is provided as a config option in the kubernetes-master charm: `enable-multus-cni=true`. This deploys a DaemonSet into Kubernetes that installs Multus on the kubernetes-worker units and configures them to use it.
+Multus support is currently in the POC stage. Multus is provided as a config option in the kubernetes-master charm: `enable-multus-cni=true`. This deploys a DaemonSet into Kubernetes that installs Multus on the kubernetes-worker units and configures them to use it.
 
 # Changelog
 
