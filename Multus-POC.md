@@ -31,7 +31,7 @@ Please take a close look at the reference bundle: https://api.jujucharms.com/v5/
 At a high level, you need the following:
 * flannel charm: `cs:~cynerva/flannel-9`
 * kubernetes-master charm: `cs:~cynerva/kubernetes-master-160`
-* kubernetes-master cdk-addons resource: `cs:~cynerva/flannel` resource revision `cdk-addons-22`
+* kubernetes-master cdk-addons resource: `cs:~cynerva/kubernetes-master` resource revision `cdk-addons-22`
    * You can also obtain this from the snap store: `snap download cdk-addons --channel 1.14/edge/multus`
 * kubernetes-master configuration: `enable-multus-cni=true allow-privileged=true`
 
