@@ -11,12 +11,13 @@ Multus support is currently in the POC stage. Multus is provided as a config opt
 ```
 [2019-05-28] Document started with initial POC.
 [2019-05-28] Added example: macvlan with dhcp.
+[2019-05-29] Tested with Calico. Added required Calico charm revision to "building your own bundle" section.
 ```
 
 # Limitations
 
 1. A CNI subordinate charm (flannel, calico, canal, tigera-secure-ee) is still required to act as the default network for Kubernetes-internal traffic.
-   - NOTE: Multus has only been tested with flannel.
+   - NOTE: Multus has only been tested with flannel and calico.
 2. Only a single CNI subordinate is supported. It's not currently possible to have both Flannel and Calico available in the same deployment.
 2. kubernetes-master must be configured with `allow-privileged=true`.
 3. Does not work when using a private docker registry.
@@ -44,6 +45,7 @@ At a high level, you need the following:
    * You can also obtain this from the snap store: `snap download cdk-addons --channel 1.14/edge/multus`
 * kubernetes-master configuration: `enable-multus-cni=true allow-privileged=true`
 * flannel charm (if using flannel): `cs:~cynerva/flannel-9`
+* calico charm (if using calico): `cs:~cynerva/calico-81`
 
 ## Example: macvlan with dhcp
 
