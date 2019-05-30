@@ -12,6 +12,7 @@ Multus support is currently in the POC stage. Multus is provided as a config opt
 [2019-05-28] Document started with initial POC.
 [2019-05-28] Added example: macvlan with dhcp.
 [2019-05-29] Tested with Calico. Added required Calico charm revision to "building your own bundle" section.
+[2019-05-30] Added section: Building your own components.
 ```
 
 # Limitations
@@ -46,6 +47,14 @@ At a high level, you need the following:
 * kubernetes-master configuration: `enable-multus-cni=true allow-privileged=true`
 * flannel charm (if using flannel): `cs:~cynerva/flannel-9`
 * calico charm (if using calico): `cs:~cynerva/calico-81`
+
+## Building your own components
+
+If you need to build charms or snaps from scratch, and want to include Multus support, make sure you include code from the following PRs:
+* https://github.com/charmed-kubernetes/cdk-addons/pull/120
+* https://github.com/charmed-kubernetes/charm-kubernetes-master/pull/26
+* https://github.com/charmed-kubernetes/charm-flannel/pull/54
+* https://github.com/charmed-kubernetes/layer-calico/pull/34
 
 ## Example: macvlan with dhcp
 
