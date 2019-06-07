@@ -140,8 +140,9 @@ The following endpoints are available for use in bindings:
 | ----- | -------- | ----------- |
 | etcd  | cluster  | ETCD internal (peer) |
 | etcd  | db       | ETCD external (client) |
-| flannel | cni | Flannel overlay (pod to pod communication) |
-| canal | cni | Flannel overlay (pod to pod communication) |
+| flannel | cni | Flannel traffic (pod to pod communication) |
+| canal | cni | Flannel traffic (pod to pod communication) |
+| calico | cni | Calico traffic (pod to pod communication) |
 | kubernetes-master | kube-api-endpoint | Main traffic to kube-apiserver, from kubeapi-load-balancer |
 | kubernetes-master | kube-control | Secondary traffic to kube-apiserver, from pods |
 | kubeapi-load-balancer | website | Traffic to kubeapi-load-balancer, from kubectl, kubelet and kube-proxy |
