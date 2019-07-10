@@ -42,7 +42,7 @@ Docker containers that require hardware access must be run in `--privileged` mod
 
 ### Apply the profile
 In a conjure-up assisted deployment this profile will get applied as part of the installation process.
-In a non conjure-up assisted deployment you need to manually apply the profile. To do so you need to replace  `##MODEL##` with the model name you have for Kubernetes and pass the profile to LXD as shown in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/before-deploy) (for example, if your juju model is name "kubernetes", your LXD profile should be named "juju-kubernetes"):
+In a non conjure-up assisted deployment you need to manually apply the profile. To do so you need to replace  `##MODEL##` with the model name you have for Kubernetes and pass the profile to LXD as shown in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/before-deploy) (for example, if your juju model is named "kubernetes", your resulting LXD profile should be named "juju-kubernetes"):
 
 ```
 sed "s/##MODEL##/$JUJU_MODEL/" "$(scriptPath)/lxd-profile.yaml" | lxc profile edit "juju-$JUJU_MODEL"
