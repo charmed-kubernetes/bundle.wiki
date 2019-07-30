@@ -1,4 +1,4 @@
-Deploying CDK or kubernetes-core with the localhost (lxd) provider requires a special lxd profile. This lxd profile will give elevated privileges to the LXD containers comprising the infrastructure. You can see how the profile looks in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
+Deploying Charmed Kubernetes or kubernetes-core with the localhost (lxd) provider requires a special lxd profile. This lxd profile will give elevated privileges to the LXD containers comprising the infrastructure. You can see how the profile looks in the respective [conjure-up spell](https://github.com/conjure-up/spells/blob/master/charmed-kubernetes/steps/00_process-providertype/lxd-profile.yaml).
 
 ### NOTE: lxd 3.x is required
 ### NOTE: "dir" storage is required
@@ -93,7 +93,7 @@ Hands down, this is not a secure setup. There are a few security mechanisms we h
 - Namespaces (privileged containers) [12]
 - Linux capabilities [13]
 
-Tightening security would require some trial and error and it will probably end up being a solution tailored to your specific needs. CDK cannot account for the setup of the host machine and the access requirements of the containers running inside the LXD nodes. Having said that we are open to any suggestions on improving the security aspect of the LXD provider.
+Tightening security would require some trial and error and it will probably end up being a solution tailored to your specific needs. Charmed Kubernetes cannot account for the setup of the host machine and the access requirements of the containers running inside the LXD nodes. Having said that we are open to any suggestions on improving the security aspect of the LXD provider.
 
 ### Resources
 
