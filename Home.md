@@ -7,4 +7,8 @@ Most recent stable bundle for each Kubernetes version can be found in the offici
 
 # Debugging
 
-If your deployment is broken and you'd like help debugging it, please run our [CDK Field Agent](https://github.com/juju-solutions/cdk-field-agent) tool and then post an [issue](https://bugs.launchpad.net/charmed-kubernetes) with the resulting tarball attached.
+If your deployment is broken and you'd like help debugging it, please run [juju-crashdump](https://github.com/juju/juju-crashdump) and then post an [issue](https://bugs.launchpad.net/charmed-kubernetes) with the resulting tarball attached. To run juju-crashdump:
+```
+sudo snap install juju-crashdump --channel edge
+juju-crashdump -a debug-layer -a config
+```
