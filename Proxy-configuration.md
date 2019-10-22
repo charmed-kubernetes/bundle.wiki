@@ -31,3 +31,5 @@ By default, the containerd and docker charms will automatically use the `juju-ht
 ```sh
 juju config containerd http_proxy=http://squid.internal:3128 https_proxy=http://squid.internal:3128 no_proxy=127.0.0.1,localhost,::1
 ```
+
+Note: The `no_proxy` charm configs on containerd and docker do not support CIDR notation.
