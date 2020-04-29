@@ -1,1 +1,1 @@
-See https://github.com/CalvinHartwell/canonical-kubernetes-demos/tree/master/cdk-ceph
+See https://ubuntu.com/kubernetes/docs/storage
